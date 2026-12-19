@@ -227,9 +227,11 @@
     const pdfA = q => STATIC ? "" : `<a class="ghost small" href="/api/pdf?${q}" download>⬇ PDF</a>`;  // PDF por Edge: solo con servidor
     const prBtns = `<div class="sec printrow"><a class="ghost small" target="_blank" href="print.html?${pq}&p=${pk}&auto=1">🖨 Imprimir esta pizarra</a>${pdfA(`${pq}&p=${pk}`)}
       <a class="ghost small" target="_blank" href="print.html?${pq}&modo=general&auto=1">🖨 Imprimir visión general detallada</a>${pdfA(`${pq}&modo=general`)}</div>`;
-    let h = `<div class="sec toprow"><span class="starrow" id="stepStars"></span>${repBtn}</div>${prBtns}`;
+    const rutaBtn = L.ruta && window.Ruta ? `<button class="ghost small rutaBtn" type="button">🎯 Ruta de estudio</button>` : "";
+    let h = `<div class="sec toprow"><span class="starrow" id="stepStars"></span><span class="tbtns">${rutaBtn}${repBtn}</span></div>${prBtns}`;
     const ap = st.aprende, vids = L.videos || {};
     if (st.kind === "intro") {
+      if (rutaBtn) h += `<div class="sec rutacta"><button class="marker wide rutaBtn" type="button">🎯 Ruta de estudio · Entender → Explicar → Hacer → Flashcards</button></div>`;
       h += `<div class="sec introcard"><h4>🎯 Qué vas a aprender hoy</h4><ul>${st.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
         <p class="src">A la izquierda, el mini mapa de la aula. Cada pizarra va en 3 pasos: <b>📖 Aprende</b> → <b>💻 Código</b> → <b>✅ Comprueba</b>.</p>
         <ol class="toc">${S.lesson.pizarras.map((p, k) => `<li><a data-go="${k + 1}">${esc(p.titulo)}</a></li>`).join("")}</ol>
@@ -286,6 +288,7 @@
     document.querySelectorAll(".chunk").forEach(c => c.onmouseenter = () => { if (!S.playing) highlight(st.chunks[+c.dataset.j].nodes); });
     document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
     document.querySelectorAll(".repasoBtn").forEach(b => b.onclick = repaso);
+    document.querySelectorAll(".rutaBtn").forEach(b => b.onclick = () => window.Ruta.open(S.lesson));
     document.querySelectorAll(".vidBtn").forEach(b => b.onclick = () => video(b.dataset.src, b.dataset.t));
     if ($("#btnDefensa")) $("#btnDefensa").onclick = async () => {
       if (S.playing) return stopVoice();
@@ -328,7 +331,7 @@
   function go(i) { S.i = Math.max(0, Math.min(S.steps.length - 1, i)); render(); }
   S.go = go; S.openLesson = openLesson; S.stopVoice = stopVoice;  // usados por ask.js
 
-  async function openLesson(lid, at) {
+  async function openLesson(lid, at, showRuta) {
     if (!S.list) S.list = await apiList();
     const L = await apiLesson(lid);
     S.lesson = L; S.steps = buildSteps(L);
@@ -336,6 +339,7 @@
     $("#lessonTitle").textContent = L.titulo;
     history.replaceState(null, "", "#" + lid);
     go(at != null ? at : prog(lid).pos || 0);
+    if (window.Ruta) { if (showRuta) Ruta.open(L); else Ruta.maybeFirst(L); }  // ruta: se muestra sola la 1.ª vez
   }
   async function home() {
     stopVoice(); S.lesson = null; history.replaceState(null, "", location.pathname + location.search);
@@ -349,6 +353,8 @@
       cards.push(`<button class="lesson-card${l.badge ? " special" : ""}" data-id="${l.id}"><h3>${esc(l.titulo)}</h3><div class="meta">${l.fecha} · ${l.n} pizarras + mapa + quiz${L.defensa_n || l.badge ? " · 🎤 defensa pt-BR" : ""}${L.puente ? " + puente a la entrega" : ""} · ★ ${a}/${b}${p.pos ? ` · vas en el paso ${p.pos + 1}/${st.length}` : ""}</div><div class="bar"><i style="width:${a / b * 100}%"></i></div></button>`);
     }
     $("#lessonList").innerHTML = cards.join("");
+    $("#hoyRep").innerHTML = window.Ruta ? Ruta.homeHtml(ls) : "";
+    document.querySelectorAll("[data-ruta]").forEach(b => b.onclick = () => openLesson(b.dataset.ruta, null, true));
     $("#starsTotal").textContent = `★ ${A}/${Bt}`;
     document.querySelectorAll(".lesson-card").forEach(b => b.onclick = () => openLesson(b.dataset.id));
   }
@@ -377,6 +383,6 @@
     if (e.key === "ArrowRight" && e.altKey) go(S.i + 1);
     if (e.key === "ArrowLeft" && e.altKey) go(S.i - 1);
   });
-  const h = location.hash.slice(1);
-  if (h) openLesson(h); else home();
+  const [h, hx] = decodeURIComponent(location.hash.slice(1)).split("/");  // #aula1 o #aula1/ruta (desde la portada de la PWA)
+  if (h) openLesson(h, null, hx === "ruta"); else home();
 })();

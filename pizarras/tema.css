@@ -120,3 +120,20 @@
 @media (max-width: 760px) { #btnTema .tl { display: none; } #btnTema { padding: 5px 8px; } }
 @media (prefers-reduced-motion: reduce) { body.tema-estudo .chunk, body.tema-estudo ol.pasos .chunk { transition: none; } }
 @media print { .leyenda { display: none !important; } }
+
+/* 🎯 Ruta de estudio en el tema Estudo */
+@media screen {
+  body.tema-estudo .ruta .rstep { background: var(--es-card); color: var(--es-ink); }
+  body.tema-estudo .ruta .rstep.tb { border-left: 6px solid var(--t); padding-right: 12px; }
+  body.tema-estudo .ruta .rstep.tb::after { content: none; }
+  body.tema-estudo .ruta .rsh b { color: var(--tx, var(--t, var(--es-ink))); }
+  body.tema-estudo .ruta .rrep { border-left-color: #8FA0AC; }
+  body.tema-estudo .ruta .rsub, body.tema-estudo .ruta .rpz { color: var(--es-muted); }
+  body.tema-estudo .ruta .ghost { color: var(--es-ink); }
+  body.tema-estudo .ruta .rbanner { background: #3E3520; color: #F2C94C; }
+  body.tema-estudo .ruta .rbanner.atrasado { background: #3E1F1F; color: #FF8A80; }
+  body.tema-estudo .ruta .rv-atrasado { color: #FF8A80; }
+  body.tema-estudo .hoyrep { background: var(--es-bg); color: var(--es-ink); }
+  body.tema-estudo .hrep { background: var(--es-card); color: var(--es-ink); border-color: var(--es-line); }
+  body.tema-estudo .hrep.atrasado { border-color: #FF8A80; color: #FF8A80; }
+}

@@ -17,16 +17,36 @@ a.big b{display:block;font-size:20px}a.big span{display:block;color:#94a3b8;font
 a.big.fc{border-color:#2563eb}a.big.pz{border-color:#ca8a04}
 #lessons a.big{min-height:64px;padding:13px 16px}#lessons a.big b{font-size:17px}#lessons .ic{font-size:26px}
 .foot{color:#64748b;font-size:12px;margin-top:28px;text-align:center}
+#hoy{background:#1e293b;border:2px solid #facc15;border-radius:18px;padding:12px 14px;margin:0 0 8px}
+#hoy h2{margin:0 0 8px;color:#facc15;letter-spacing:.5px;text-transform:none;font-size:18px}
+#hoy a{display:block;text-decoration:none;color:#e2e8f0;background:#0f172a;border:2px solid #334155;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:15px}
+#hoy a.atrasado{border-color:#f87171;color:#fca5a5}#hoy a.atrasado b{color:#f87171}
+#hoy .nada{color:#94a3b8;font-size:14px;margin:2px 0}
+.lrow{display:flex;gap:8px;align-items:stretch}.lrow a.big{flex:1;margin-bottom:12px}
+a.ruta{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;text-decoration:none;color:#facc15;background:#1e293b;border:2px solid #ca8a04;border-radius:18px;margin:0 0 12px;font-size:12px;text-align:center}
+a.ruta i{font-style:normal;font-size:24px}
+.tips{color:#94a3b8;font-size:13px;text-align:center;margin:18px 0 0}
 </style></head><body><main>
 <h1>📚 Estudo IA</h1><p class="sub">Arquiteturas Multiagentes com LangGraph · offline</p>
+<section id="hoy"><h2>📌 Hoy te toca repasar</h2><div id="hoyList"><p class="nada">Cargando…</p></div></section>
 <h2>Flashcards</h2>
 <a class="big fc" href="flashcards/aula1/"><div class="ic">🧠</div><div><b>Flashcards · Aula 1</b><span>Perguntas de entrevista · toque para virar</span></div></a>
 <h2>Pizarras</h2>
 <a class="big pz" href="pizarras/"><div class="ic">🧑‍🏫</div><div><b>Todas las pizarras</b><span>Aprende → Código → Comprueba</span></div></a>
 <div id="lessons"></div>
+<p class="tips">⏱ Bloques de 25 min + 5 de pausa · ☀ lo pesado por la mañana · 😴 dormir consolida</p>
 <p class="foot">Instálala: menú del navegador → «Añadir a pantalla de inicio».</p>
 </main><script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-fetch("pizarras/lessons/index.json").then(r=>r.json()).then(ls=>{document.getElementById("lessons").innerHTML=ls.map(l=>{const [a,t]=l.titulo.split(" — ");return `<a class="big" href="pizarras/#${encodeURIComponent(l.id)}"><div class="ic">📋</div><div><b>${esc(a)}</b><span>${esc(t||"")} · ${l.n} pizarras</span></div></a>`}).join("")}).catch(()=>{});
+// Ruta de estudio (pizarras/ruta.js): repasos a +1/+3/+7/+21 días en localStorage 'estudo-ruta-v1'
+const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)},HOY=iso(new Date()),fmt=s=>s.split("-").reverse().slice(0,2).join("/");
+const RS=(()=>{try{return JSON.parse(localStorage.getItem("estudo-ruta-v1"))||{}}catch{return{}}})();
+const nextRev=r=>{if(!r||!r.rev)return null;const h=r.hechos||[],k=r.rev.findIndex((_,i)=>!h[i]);return k<0?null:{n:k+1,date:r.rev[k]}};
+function hoy(ls){const el=document.getElementById("hoyList"),nm=a=>a.titulo.split(" — ")[0];
+  const due=ls.map(l=>({l,nx:nextRev(RS[l.id])})).filter(x=>x.nx&&x.nx.date<=HOY).sort((a,b)=>a.nx.date.localeCompare(b.nx.date));
+  if(due.length){el.innerHTML=due.map(({l,nx})=>{const late=nx.date<HOY;return `<a class="${late?"atrasado":""}" href="pizarras/#${encodeURIComponent(l.id)}/ruta"><b>${late?"⚠ ":"📌 "}${esc(nm(l))}</b> · repaso ${nx.n}/4 · ${late?"atrasado desde "+fmt(nx.date):"hoy"}</a>`}).join("");return}
+  const fut=ls.map(l=>({l,nx:nextRev(RS[l.id])})).filter(x=>x.nx).sort((a,b)=>a.nx.date.localeCompare(b.nx.date))[0];
+  el.innerHTML=`<p class="nada">${fut?`Nada para hoy 🎉 · próximo: ${esc(nm(fut.l))} el ${fmt(fut.nx.date)}`:"Aún no hay repasos. Abre una aula y sigue su 🎯 Ruta de estudio: al terminarla se agendan repasos a +1, +3, +7 y +21 días."}</p>`}
+fetch("pizarras/lessons/index.json").then(r=>r.json()).then(ls=>{hoy(ls);document.getElementById("lessons").innerHTML=ls.map(l=>{const [a,t]=l.titulo.split(" — "),r=RS[l.id]||{},nd=Object.keys(r.steps||{}).length;return `<div class="lrow"><a class="big" href="pizarras/#${encodeURIComponent(l.id)}"><div class="ic">📋</div><div><b>${esc(a)}</b><span>${esc(t||"")} · ${l.n} pizarras</span></div></a><a class="ruta" href="pizarras/#${encodeURIComponent(l.id)}/ruta" aria-label="Ruta de estudio ${esc(a)}"><i>🎯</i>${r.done?"✔ hecha":nd?nd+"/4":"Ruta"}</a></div>`}).join("")}).catch(()=>{document.getElementById("hoyList").innerHTML=""});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script></body></html>

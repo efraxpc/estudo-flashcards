@@ -34,6 +34,7 @@ body.static-mode .printrow a[href^="/api/"]{display:none}
     <h1>Aula Pizarra<br><span>Arquiteturas Multiagentes com LangGraph</span></h1>
     <p>Una pizarra por concepto. Cada pizarra en 3 pasos: <b>📖 Aprende</b> (frase, analogía, paso a paso y ejemplo), <b>💻 Código</b> y <b>✅ Comprueba</b>.</p>
   </section>
+  <div id="hoyRep"></div>
   <div id="lessonList"></div>
   <p class="foot">Contenido basado solo en las transcripciones y notebooks de las Aulas 1–7 (prof. Gabriel Caldas). Cada pizarra cita aula y minuto.</p>
 </main>
@@ -60,7 +61,9 @@ body.static-mode .printrow a[href^="/api/"]{display:none}
 </main>
 <div id="repaso" class="hidden" role="dialog" aria-label="Modo repaso"></div>
 <div id="vidov" class="hidden" role="dialog" aria-label="Video"></div>
+<div id="rutaov" class="hidden" role="dialog" aria-label="Ruta de estudio"></div>
 <script src="board.js"></script>
+<script src="ruta.js"></script>
 <script src="app.js"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});</script>
 </body>

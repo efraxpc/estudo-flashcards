@@ -14,6 +14,7 @@ self.PIZARRAS_FILES = [
 "pizarras/print.css",
 "pizarras/print.html",
 "pizarras/print.js",
+"pizarras/ruta.js",
 "pizarras/style.css",
 "pizarras/tema.css"
 ];
