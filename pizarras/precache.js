@@ -4,6 +4,7 @@ self.PIZARRAS_FILES = [
 "pizarras/board.js",
 "pizarras/fonts/PatrickHand-Regular.woff2",
 "pizarras/index.html",
+"pizarras/lessons/audio/manifest.json",
 "pizarras/lessons/aula1.json",
 "pizarras/lessons/aula2.json",
 "pizarras/lessons/aula3.json",

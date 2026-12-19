@@ -70,8 +70,26 @@
     if (window.speechSynthesis) speechSynthesis.cancel();
     $("#btnPlay").textContent = "▶ Explícame";
   }
+  // Modo estático: audios pre-generados (tools/pregen_tts.py) en lessons/audio/<sha16(texto)>.mp3 + manifest.json.
+  // fetch() completo (no Range) para que el service worker los guarde al reproducirlos y funcionen offline.
+  let audioMan = null;
+  const getAudioMan = () => audioMan || (audioMan = fetch("lessons/audio/manifest.json").then(r => r.ok ? r.json() : { files: {} }).catch(() => ({ files: {} })));
+  async function sha16(t) {
+    if (!(window.crypto && crypto.subtle)) throw "no-subtle";
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
+  }
+  async function staticAudio(text) {
+    const m = await getAudioMan(), e = m.files && m.files[await sha16(text.trim().slice(0, 2600))];
+    if (!e) throw "sin-audio";
+    const r = await fetch("lessons/audio/" + e.file); if (!r.ok) throw r.status;
+    return URL.createObjectURL(await r.blob());
+  }
   function fetchTTS(text) {
-    if (STATIC) return Promise.reject("static");  // sin servidor: speechSynthesis
+    if (STATIC) {  // archivo pre-generado; si falta -> speechSynthesis
+      if (!S.cacheA[text]) S.cacheA[text] = staticAudio(text).catch(e => { delete S.cacheA[text]; throw e; });
+      return S.cacheA[text];
+    }
     if (!S.cacheA[text]) S.cacheA[text] = fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
       .then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(b)).catch(e => { delete S.cacheA[text]; throw e; });
     return S.cacheA[text];
@@ -81,11 +99,12 @@
     return vs.find(v => v.lang.toLowerCase().replace("_", "-") === l) || vs.find(v => v.lang.toLowerCase().startsWith(base)) || null;
   }
   if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
-  function speakBrowser(text, tok, lang = "es-ES") {
+  const exact = l => ((window.speechSynthesis && speechSynthesis.getVoices()) || []).find(v => v.lang.toLowerCase().replace("_", "-") === l.toLowerCase()) || null;
+  function speakBrowser(text, tok, lang = "es-VE") {  // voz venezolana si existe; luego es-US / es-419 / es-MX
     return new Promise(res => {
       if (!window.speechSynthesis) return setTimeout(res, 2500);
       const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 1.02; u.onend = u.onerror = res;
-      const v = pickVoice(lang) || (lang.startsWith("es") ? pickVoice("es-MX") : null); if (v) u.voice = v;
+      const v = lang.startsWith("es") ? (["es-VE", "es-US", "es-419", "es-MX"].map(exact).find(Boolean) || pickVoice(lang)) : pickVoice(lang); if (v) { u.voice = v; u.lang = v.lang; }
       speechSynthesis.speak(u);
     });
   }
