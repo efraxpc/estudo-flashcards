@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprimir · Aula Pizarra</title>
+<link rel="stylesheet" href="print.css">
+<script>window.STATIC_MODE = true;</script>
+</head>
+<body>
+<div id="bar" class="noprint">
+  <button id="bPrint" type="button">🖨 Imprimir</button>
+  <a id="bPdf" href="#">⬇ Baixar PDF</a>
+  <button id="bClose" type="button" onclick="history.length > 1 ? history.back() : close()">✕ Cerrar</button>
+</div>
+<main id="doc"><p>Cargando…</p></main>
+<script src="board.js"></script>
+<script src="print.js"></script>
+</body>
+</html>

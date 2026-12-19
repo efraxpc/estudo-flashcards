@@ -1,0 +1,88 @@
+/* Hoja de impresión: fondo blanco, A4, sin UI. Usada por print.html (navegador y PDF de /api/pdf). */
+@font-face { font-family: "Patrick Hand"; src: url("fonts/PatrickHand-Regular.woff2") format("woff2"); }
+:root { --ink: #1d2530; --muted: #5b6673; --blue: #1f5fbf; --red: #c8352f; --green: #1d7d47; --hand: "Patrick Hand", "Comic Sans MS", cursive; }
+@page { size: A4; margin: 12mm 12mm 14mm; }
+* { box-sizing: border-box; }
+html, body { background: #fff; color: var(--ink); margin: 0; }
+body { font: 10.5pt/1.42 "Segoe UI", system-ui, Roboto, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+main { max-width: 186mm; margin: 0 auto; padding: 10px; }
+#bar { position: sticky; top: 0; display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: #2b3440; z-index: 2; }
+#bar button, #bar a { font: 15px system-ui; padding: 7px 14px; border-radius: 9px; border: 2px solid #fff; background: transparent; color: #fff; text-decoration: none; cursor: pointer; }
+h1 { font-family: var(--hand); font-weight: 400; font-size: 24pt; line-height: 1.05; margin: 0 0 2px; }
+h2 { font-family: var(--hand); font-weight: 400; font-size: 17pt; margin: 10px 0 4px; line-height: 1.1; }
+h3 { font-size: 10.5pt; margin: 9px 0 3px; text-transform: uppercase; letter-spacing: .04em; color: var(--blue); }
+.kicker { color: var(--red); font-family: var(--hand); font-size: 14pt; }
+.meta { color: var(--muted); font-size: 9pt; }
+p { margin: 3px 0; }
+.diag { border: 1.5px solid #c9d0d8; border-radius: 8px; padding: 4px; margin: 6px 0; text-align: center; break-inside: avoid; }
+.diag svg { width: 100%; height: auto; max-height: 92mm; }
+.general .diag.big svg { max-height: 78mm; }
+.mini .diag svg { max-height: 38mm; }
+/* nodos del diagrama (mismo look que la app, sobre blanco) */
+.nd rect { fill: #fff; stroke: var(--ink); stroke-width: 2.6; }
+.nd.core rect { stroke: var(--blue); stroke-width: 3.6; }
+.nd.soft rect { stroke-dasharray: 9 6; stroke: #4b5663; }
+.nd.actor rect { stroke: var(--green); stroke-width: 3.2; }
+.nd.term rect { fill: #e9edf1; stroke: #4b5663; }
+.nd text { font-family: var(--hand); fill: var(--ink); text-anchor: middle; }
+.nd .lb { font-size: 25px; } .nd .sb { font-size: 17px; fill: var(--muted); }
+.nd .badge circle { fill: var(--red); } .nd .badge text { fill: #fff; font-size: 19px; }
+.ed path { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
+.ed.dash path { stroke-dasharray: 10 7; stroke: var(--red); }
+.ed text { font-family: var(--hand); font-size: 18px; fill: var(--red); text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 6px; }
+.frm rect { fill: none; stroke: var(--green); stroke-width: 2; stroke-dasharray: 4 6; }
+.frm text { font-family: var(--hand); font-size: 19px; fill: var(--green); }
+.box { border-left: 4px solid var(--blue); background: #f2f6fc; padding: 5px 9px; margin: 5px 0; break-inside: avoid; }
+.box.an { border-color: #d8a400; background: #fff9e0; }
+.box.err { border-color: var(--red); background: #fdf0ef; }
+.box.def { border-color: var(--green); background: #eef8f2; }
+ol.steps { margin: 3px 0; padding-left: 0; list-style: none; }
+ol.steps li { display: flex; gap: 8px; margin: 3px 0; break-inside: avoid; }
+ol.steps .n { flex: none; min-width: 22px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--red); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 20px; }
+pre.code { font: 8.6pt/1.38 Consolas, "Cascadia Mono", monospace; background: #f6f7f9; border: 1px solid #d6dbe1; border-radius: 6px; padding: 6px 8px; white-space: pre-wrap; word-break: break-word; margin: 4px 0; }
+pre.code .hl { background: #fff2a8; display: block; }
+pre.code .tag { color: var(--red); font-weight: 700; }
+.cnote { font-size: 9pt; color: var(--muted); }
+dl.glos { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 3px 0; }
+dl.glos dt { font-weight: 700; } dl.glos dd { margin: 0; }
+.ej td { padding: 2px 6px; vertical-align: top; } .ej td:first-child { font-weight: 700; white-space: nowrap; }
+.q { margin: 5px 0; break-inside: avoid; }
+.q ol { margin: 2px 0 2px 18px; padding: 0; } .q li.ok { font-weight: 700; color: var(--green); }
+.q .why { color: var(--muted); font-size: 9pt; }
+.src { color: var(--muted); font-size: 8.5pt; margin-top: 8px; }
+table.ent { border-collapse: collapse; width: 100%; font-size: 9pt; } table.ent td, table.ent th { border: 1px solid #c9d0d8; padding: 3px 5px; text-align: left; vertical-align: top; }
+/* Tema «Pizarra Estudo» en papel: mismo significado de colores, oscurecidos para fondo blanco (contraste ≥4.8:1).
+   concepto #8A6A00 · paso/flujo #0B6A8F · código/ejemplo #1B7A45 · pegadinha #B05A12 · defensa #7B3AA0 */
+:root { --p-conceito: #8A6A00; --p-passo: #0B6A8F; --p-codigo: #1B7A45; --p-pega: #B05A12; --p-defesa: #7B3AA0; }
+.nd[data-t=conceito] { --t: var(--p-conceito); } .nd[data-t=passo] { --t: var(--p-passo); } .nd[data-t=codigo] { --t: var(--p-codigo); }
+.nd[data-t=pega] { --t: var(--p-pega); } .nd[data-t=defesa] { --t: var(--p-defesa); }
+.nd[data-t] rect { stroke: var(--t); } .nd[data-t] .badge circle { fill: var(--t); }
+.nd.term[data-t] rect { stroke: #6b7785; }
+.ed path, .ed.dash path { stroke: var(--p-passo); } .ed text { fill: var(--p-passo); }
+#ah path, #ahr path { fill: var(--p-passo); }
+.box { border-color: var(--p-conceito); background: #fbf5e1; }
+.box::before { font-weight: 700; margin-right: 4px; }
+.box:not(.an):not(.err):not(.def)::before { content: "💡"; }
+.box.an { border-color: var(--p-conceito); background: #fbf5e1; }
+.box.err { border-color: var(--p-pega); background: #fcefe4; } .box.err b { color: var(--p-pega); }
+.box.def { border-color: var(--p-defesa); background: #f5edf9; } .box.def b { color: var(--p-defesa); }
+ol.steps .n { background: var(--p-passo); }
+pre.code { border-left: 4px solid var(--p-codigo); } pre.code .hl { background: #e3f4ea; } pre.code .tag { color: var(--p-codigo); }
+.ej { border-left: 4px solid var(--p-codigo); }
+.q { border-left: 3px solid var(--p-pega); padding-left: 7px; } .q li.ok { color: var(--p-codigo); }
+.general .dphrase { color: var(--p-defesa); }
+/* visión general */
+.general .sec { border-top: 1.5px solid #c9d0d8; padding-top: 4px; margin-top: 6px; break-inside: avoid; }
+.general .sec h2 { font-size: 14pt; margin: 2px 0; }
+.general ul { margin: 2px 0 2px 16px; padding: 0; } .general li { margin: 1px 0; }
+.general .kline { font: 8.6pt Consolas, monospace; background: #f6f7f9; border: 1px solid #d6dbe1; border-radius: 4px; padding: 2px 6px; margin: 3px 0; white-space: pre-wrap; word-break: break-word; }
+.general .dphrase { font-style: italic; color: var(--green); }
+.cols2 { columns: 2; column-gap: 7mm; } .cols2 > * { break-inside: avoid; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7mm; }
+.pb { break-before: page; }
+.general { font-size: 9pt; line-height: 1.32; }
+.general .comp .sec { margin-top: 0; margin-bottom: 5px; }
+.cols3 { display: block; columns: 3; column-gap: 5mm; font-size: 8.3pt; } .cols3 > div { break-inside: avoid; margin-bottom: 2px; } .cols3 dt { display: block; } .cols3 dd { display: block; }
+.small { font-size: 8.3pt; } .general .q { margin: 3px 0; }
+@media (max-width: 640px) { .cols2, .cols3 { columns: 1; } .grid2 { grid-template-columns: 1fr; } dl.glos { grid-template-columns: 1fr; } }
+@media print { .noprint { display: none !important; } main { padding: 0; max-width: none; } }

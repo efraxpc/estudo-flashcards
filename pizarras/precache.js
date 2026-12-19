@@ -1,0 +1,19 @@
+self.PIZARRAS_FILES = [
+"pizarras/",
+"pizarras/app.js",
+"pizarras/board.js",
+"pizarras/fonts/PatrickHand-Regular.woff2",
+"pizarras/index.html",
+"pizarras/lessons/aula1.json",
+"pizarras/lessons/aula2.json",
+"pizarras/lessons/aula3.json",
+"pizarras/lessons/aula4.json",
+"pizarras/lessons/aula5.json",
+"pizarras/lessons/aula7.json",
+"pizarras/lessons/index.json",
+"pizarras/print.css",
+"pizarras/print.html",
+"pizarras/print.js",
+"pizarras/style.css",
+"pizarras/tema.css"
+];

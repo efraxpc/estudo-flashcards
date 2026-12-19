@@ -1,0 +1,122 @@
+/* Tema «Pizarra Estudo» (por defecto; body.tema-estudo, botón 🎨 de la cabecera, localStorage aula-pizarra-tema).
+   Pizarra de tiza real (pizarra #1E2A33, tiza #EDE8DC) y un código de colores que SIEMPRE significa lo mismo:
+   amarillo = concepto (qué es) · celeste = paso / flujo (cómo; flechas y nodos) · verde = código / ejemplo
+   · naranja = pegadinha / atención / lo que preguntan · lila = defensa (frase para decir). Cada tipo lleva su icono.
+   Contraste WCAG AA sobre #1E2A33: tiza 12:1, amarillo 9.2, celeste 7.9, verde 7.7, naranja 6.6; el lila #BB6BD9 (4.3) solo
+   en bordes/rellenos, el texto lila usa #CB8BE3 (5.8). Solo pantalla: la impresión sigue blanca (print.css / @media print). */
+.t-conceito { --t: #F2C94C; --ti: "💡"; }
+.t-passo, .leyenda .t-passo { --t: #56CCF2; --ti: "➜"; }
+.t-codigo { --t: #6FCF97; --ti: "</>"; }
+.t-pega { --t: #F2994A; --ti: "⚠️"; }
+.t-defesa { --t: #BB6BD9; --ti: "🗣️"; --tx: #CB8BE3; }
+.nd[data-t=conceito] { --t: #F2C94C; } .nd[data-t=passo] { --t: #56CCF2; } .nd[data-t=codigo] { --t: #6FCF97; }
+.nd[data-t=pega] { --t: #F2994A; } .nd[data-t=defesa] { --t: #BB6BD9; }
+
+/* leyenda plegable (solo con el tema) */
+.leyenda { display: none; margin-left: auto; position: relative; align-self: center; font-size: 14px; z-index: 6; }
+.leyenda summary { cursor: pointer; list-style: none; white-space: nowrap; border: 1.5px solid currentColor; border-radius: 9px; padding: 2px 9px; }
+.leyenda summary::-webkit-details-marker { display: none; }
+.leyenda ul { position: absolute; right: 0; top: calc(100% + 6px); margin: 0; padding: 8px 10px; list-style: none; width: 300px; border-radius: 10px; }
+.leyenda li { display: grid; grid-template-columns: 34px 1fr; column-gap: 6px; padding: 4px 0 4px 8px; border-left: 5px solid var(--t); margin: 3px 0; }
+.leyenda li i { font-style: normal; grid-row: span 2; align-self: center; text-align: center; font-weight: 700; }
+.leyenda li b { color: var(--tx, var(--t)); font-weight: 600; } .leyenda li span { font-size: 12.5px; }
+
+@media screen {
+  body.tema-estudo { --es-bg: #1E2A33; --es-panel: #17222A; --es-card: #24323D; --es-ink: #EDE8DC; --es-muted: #B8C0C6; --es-line: #3A4A56; }
+  body.tema-estudo .leyenda { display: block; color: var(--es-muted); }
+  body.tema-estudo .leyenda ul { background: #121A20; border: 1px solid var(--es-line); box-shadow: 0 10px 24px rgba(0,0,0,.45); color: var(--es-ink); }
+  body.tema-estudo .leyenda li span { color: var(--es-muted); }
+
+  /* la pizarra: superficie de tiza con marco de madera oscura */
+  body.tema-estudo #boardWrap { background: radial-gradient(ellipse at 28% 18%, #243440 0%, #1E2A33 55%, #1B262E 100%); color: var(--es-ink);
+    box-shadow: 0 0 0 8px #4a3a2c inset, 0 0 0 10px #2f251c inset; }
+  body.tema-estudo #boardStep { color: var(--es-muted); }
+  body.tema-estudo #boardTitle { color: var(--es-ink); }
+  body.tema-estudo #player .ghost, body.tema-estudo .voice { color: var(--es-ink); }
+  body.tema-estudo .marker { background: var(--es-ink); color: #1E2A33; }
+
+  body.tema-estudo .nd rect, body.tema-estudo .nd ellipse { fill: color-mix(in srgb, var(--t) 9%, #1E2A33); stroke: var(--t); stroke-width: 2.6; }
+  body.tema-estudo .nd.core rect { stroke-width: 3.6; }
+  body.tema-estudo .nd.soft rect { stroke-dasharray: 9 6; }
+  body.tema-estudo .nd.term rect { fill: #26343F; stroke: color-mix(in srgb, var(--t) 60%, #1E2A33); }
+  body.tema-estudo .nd text { fill: var(--es-ink); }
+  body.tema-estudo .nd .sb { fill: var(--es-muted); }
+  body.tema-estudo .nd .badge circle { fill: var(--t); } body.tema-estudo .nd .badge text { fill: #1E2A33; font-weight: 700; }
+  body.tema-estudo .nd.hot rect { fill: color-mix(in srgb, var(--t) 24%, #1E2A33); stroke-width: 4.2; filter: drop-shadow(0 0 7px var(--t)); }
+  body.tema-estudo .ed path { stroke: #56CCF2; opacity: .85; }
+  body.tema-estudo .ed.dash path { stroke: #56CCF2; }
+  body.tema-estudo .ed text { fill: #A9DDF2; stroke: #1E2A33; }
+  body.tema-estudo .ed.hot path { stroke: #56CCF2; opacity: 1; filter: drop-shadow(0 0 4px #56CCF2); }
+  body.tema-estudo #board marker path { fill: #56CCF2; }
+  body.tema-estudo .frm rect { stroke: #8FA0AC; } body.tema-estudo .frm text { fill: var(--es-muted); }
+
+  /* panel: bloques de tiza con borde e icono de su tipo */
+  body.tema-estudo #panel { background: var(--es-panel); color: var(--es-ink); }
+  body.tema-estudo #navBar { border-top-color: var(--es-line); background: var(--es-panel); }
+  body.tema-estudo #navBar .ghost, body.tema-estudo .toprow .ghost, body.tema-estudo .introcard .ghost, body.tema-estudo .printrow a, body.tema-estudo .vidBtn.ghost { color: var(--es-ink); }
+  body.tema-estudo .sec h4 { color: var(--es-ink); }
+  body.tema-estudo .lbl, body.tema-estudo .src, body.tema-estudo h4 .hint, body.tema-estudo .cnote { color: var(--es-muted); }
+  body.tema-estudo #tabs { background: var(--es-panel); }
+  body.tema-estudo #tabs button { background: var(--es-card); border-color: var(--es-line); color: var(--es-ink); }
+  body.tema-estudo #tabs button.on { background: var(--es-ink); border-color: var(--es-ink); color: #1E2A33; box-shadow: 0 3px 0 #8b8577; }
+  body.tema-estudo .lockmsg { background: var(--es-card); border-left-color: #F2994A; }
+  body.tema-estudo .tb { position: relative; background: var(--es-card); color: var(--es-ink); border: 0; border-left: 5px solid var(--t); border-radius: 8px; padding-right: 38px; }
+  body.tema-estudo .tb::after { content: var(--ti); position: absolute; right: 9px; top: 7px; font: 700 15px/1 system-ui, sans-serif; color: var(--t); }
+  body.tema-estudo .tb b, body.tema-estudo dl.glos.tb dt { color: var(--tx, var(--es-ink)); }
+  body.tema-estudo dl.glos.tb dt { color: #F2C94C; }
+  body.tema-estudo .frase.tb { font-size: 19px; }
+  body.tema-estudo .errt.tb b { color: #F2994A; }
+  body.tema-estudo .ej.tb h4 { color: #6FCF97; padding-right: 0; }
+  body.tema-estudo .ejrow { border-top-color: var(--es-line); }
+  body.tema-estudo .tagi, body.tema-estudo .tagp, body.tema-estudo .tago { color: #6FCF97; }
+  body.tema-estudo .extra.tb b { color: #6FCF97; }
+  body.tema-estudo .conn.tb { border-style: solid; }
+  body.tema-estudo .defensa.tb h4, body.tema-estudo .defensa .lbl { color: #CB8BE3; }
+  body.tema-estudo .defensa .dr { background: #1E2A33; color: var(--es-ink); border: 1px solid #5b3f69; }
+  body.tema-estudo .defensa .da, body.tema-estudo .defensa .dn { color: var(--es-ink); border-left: 3px solid #F2994A; padding-left: 8px; }
+  body.tema-estudo .defensa .da b, body.tema-estudo .defensa .dn b { color: #F2994A; }
+  body.tema-estudo .defensa .ghost { color: var(--es-ink); }
+
+  /* paso a paso: cada trozo con su color + icono; el que se está leyendo brilla y el resto se apaga */
+  body.tema-estudo .chunk { --t: #56CCF2; --ti: "➜"; }
+  body.tema-estudo .chunk.t-pega { --t: #F2994A; --ti: "⚠️"; } body.tema-estudo .chunk.t-codigo { --t: #6FCF97; --ti: "</>"; } body.tema-estudo .chunk.t-defesa { --t: #BB6BD9; --ti: "🗣️"; }
+  body.tema-estudo ol.pasos .chunk, body.tema-estudo .sec > .chunk { background: var(--es-card); color: var(--es-ink); border-left: 4px solid color-mix(in srgb, var(--t) 70%, #1E2A33); transition: opacity .2s, box-shadow .2s; }
+  body.tema-estudo ol.pasos .chunk > span:last-child::before, body.tema-estudo .sec > .chunk::before { content: var(--ti) " "; color: var(--t); font-weight: 700; }
+  body.tema-estudo .num { background: var(--t); color: #1E2A33; font-weight: 700; }
+  body.tema-estudo .chunk.done { color: #D5D0C5; }
+  body.tema-estudo .chunk.on, body.tema-estudo ol.pasos .chunk.on { background: color-mix(in srgb, var(--t) 13%, #24323D); border-left-color: var(--t);
+    box-shadow: 0 0 0 2px var(--t), 0 0 18px color-mix(in srgb, var(--t) 55%, transparent); }
+  body.tema-estudo .apv.on { background: color-mix(in srgb, var(--t) 14%, #24323D); box-shadow: 0 0 0 2px var(--t), 0 0 18px color-mix(in srgb, var(--t) 55%, transparent); }
+  body.tema-estudo.leyendo #panelBody .chunk:not(.on), body.tema-estudo.leyendo #panelBody .apv:not(.on) { opacity: .45; }
+
+  /* código */
+  body.tema-estudo pre.code { background: #121A20; border-left: 5px solid #6FCF97; }
+  body.tema-estudo pre.code .ln.hl { background: #1F3A2C; border-left-color: #6FCF97; }
+  body.tema-estudo pre.code .ln.hl.hot { background: #2C5A40; border-left-color: #EDE8DC; box-shadow: inset 0 0 12px rgba(111,207,151,.35); }
+  body.tema-estudo pre.code .ln .tag { color: #6FCF97; }
+
+  /* preguntas = lo que te van a preguntar (naranja) */
+  body.tema-estudo .q { background: var(--es-card); color: var(--es-ink); border-left: 5px solid #F2994A; box-shadow: none; }
+  body.tema-estudo .q p::before { content: "⚠️ "; }
+  body.tema-estudo .opt, body.tema-estudo .chip { background: #1E2A33; color: var(--es-ink); border-color: var(--es-line); }
+  body.tema-estudo .opt.ok { border-color: #6FCF97; background: #1F3A2C; } body.tema-estudo .opt.bad { border-color: #F2994A; background: #3E2C1F; }
+  body.tema-estudo .fb.ok { color: #6FCF97; } body.tema-estudo .fb.bad { color: #F2994A; }
+  body.tema-estudo .ord .picked { border-color: var(--es-line); }
+  body.tema-estudo .chip i { color: #56CCF2; }
+  body.tema-estudo table.ent { background: var(--es-card); } body.tema-estudo table.ent td, body.tema-estudo table.ent th { border-color: var(--es-line); }
+  body.tema-estudo table.ent a, body.tema-estudo ol.toc a { color: #56CCF2; }
+  body.tema-estudo .starrow { color: #F2C94C; }
+  body.tema-estudo .rbox { background: var(--es-bg); color: var(--es-ink); box-shadow: 0 0 0 6px #4a3a2c inset; }
+  body.tema-estudo .rbox .ghost { color: var(--es-ink); } body.tema-estudo .rf { color: #F2C94C; } body.tema-estudo .ra { color: #D5D0C5; }
+
+  @media (max-width: 760px) {
+    body.tema-estudo #boardWrap { box-shadow: 0 0 0 5px #4a3a2c inset, 0 4px 10px rgba(0,0,0,.35); }
+    body.tema-estudo #panel::before { background: var(--es-line); }
+    .leyenda { font-size: 13px; }
+    .leyenda ul { width: min(300px, 86vw); }
+  }
+}
+#btnTema { white-space: nowrap; padding: 6px 10px; }
+@media (max-width: 760px) { #btnTema .tl { display: none; } #btnTema { padding: 5px 8px; } }
+@media (prefers-reduced-motion: reduce) { body.tema-estudo .chunk, body.tema-estudo ol.pasos .chunk { transition: none; } }
+@media print { .leyenda { display: none !important; } }

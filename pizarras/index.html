@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aula Pizarra – Multiagentes</title>
+<meta name="theme-color" content="#2b3440">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="tema.css">
+<script>window.STATIC_MODE = true;</script>
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="icon" href="../icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+#btnInicio{text-decoration:none}
+body.static-mode .printrow a[href^="/api/"]{display:none}
+@media (max-width:760px){#btnInicio .tl{display:none}}
+</style>
+</head>
+<body>
+<script>try { if (localStorage.getItem("aula-pizarra-tema") !== "clasico") document.body.classList.add("tema-estudo"); } catch (e) { document.body.classList.add("tema-estudo"); }</script>
+<header id="top">
+  <a id="btnInicio" class="ghost" href="../" aria-label="Inicio de la app">🏠<span class="tl"> Inicio</span></a>
+  <button id="btnHome" class="ghost" aria-label="Volver al inicio">‹ Aulas</button>
+  <div id="titleWrap"><div id="lessonTitle">Aula Pizarra</div><div id="prog"><div id="progBar"></div></div></div>
+  <button id="btnTema" class="ghost" type="button" aria-pressed="true">🎨<span class="tl"> Estudo</span></button>
+  <div id="starsTotal" title="Estrellas"></div>
+</header>
+
+<main id="home" class="view">
+  <section class="hero">
+    <h1>Aula Pizarra<br><span>Arquiteturas Multiagentes com LangGraph</span></h1>
+    <p>Una pizarra por concepto. Cada pizarra en 3 pasos: <b>📖 Aprende</b> (frase, analogía, paso a paso y ejemplo), <b>💻 Código</b> y <b>✅ Comprueba</b>.</p>
+  </section>
+  <div id="lessonList"></div>
+  <p class="foot">Contenido basado solo en las transcripciones y notebooks de las Aulas 1–7 (prof. Gabriel Caldas). Cada pizarra cita aula y minuto.</p>
+</main>
+
+<main id="lesson" class="view hidden">
+  <section id="boardWrap">
+    <div id="boardHead"><span id="boardStep"></span><h2 id="boardTitle"></h2></div>
+    <div id="board" aria-live="polite"></div>
+    <div id="player">
+      <button id="btnPlay" class="marker">▶ Explícame</button>
+      <button id="btnPrev" class="ghost" aria-label="Fragmento anterior">⟨</button>
+      <button id="btnNext" class="ghost" aria-label="Fragmento siguiente">⟩</button>
+      <button id="btnZoom" class="ghost" aria-label="Ampliar pizarra">⤢</button>
+      <label class="voice"><input type="checkbox" id="chkVoice" checked> voz</label>
+    </div>
+  </section>
+  <section id="panel">
+    <div id="panelBody"></div>
+    <div id="navBar">
+      <button id="btnBack" class="ghost">Anterior</button>
+      <button id="btnForward" class="marker">Siguiente pizarra</button>
+    </div>
+  </section>
+</main>
+<div id="repaso" class="hidden" role="dialog" aria-label="Modo repaso"></div>
+<div id="vidov" class="hidden" role="dialog" aria-label="Video"></div>
+<script src="board.js"></script>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {});</script>
+</body>
+</html>

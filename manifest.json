@@ -1,6 +1,6 @@
 {
- "name": "Flashcards · Multiagentes",
- "short_name": "Flashcards",
+ "name": "Estudo IA",
+ "short_name": "Estudo",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -19,5 +19,6 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "id": "./"
 }
