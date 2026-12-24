@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="manifest" href="../../manifest.json"><meta name="theme-color" content="#0f172a"><link rel="icon" href="../../icons/icon-192.png"><link rel="apple-touch-icon" href="../../icons/icon-192.png">
+<title>AWS IA · Cards</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;font-size:17px;line-height:1.5}
+main{max-width:600px;margin:0 auto}button,input{font:inherit}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}header a,header button{font-size:22px;text-decoration:none;background:none;border:0;padding:8px;color:#e2e8f0}h1{font-size:18px;margin:0;color:#fb923c;flex:1}#prog{color:#94a3b8;font-size:14px}
+.stats{display:flex;gap:8px;margin:12px 0 18px}.stats div{flex:1;background:#1e293b;border-radius:14px;padding:12px 6px;text-align:center;font-size:13px;color:#94a3b8}.stats b{display:block;font-size:24px;color:#fff}
+.big{display:block;width:100%;text-align:left;background:#1e293b;border:2px solid #334155;border-radius:18px;padding:16px;margin:0 0 12px;color:#fff}.big b{display:block;font-size:19px}.big span{color:#94a3b8;font-size:14px}.big.p{border-color:#f97316}
+.box{background:#1e293b;border-radius:16px;padding:16px;margin:0 0 12px;white-space:pre-line}.tag{color:#38bdf8;font-size:13px;font-weight:700}
+.op{display:flex;gap:12px;width:100%;text-align:left;background:#1e293b;border:2px solid #334155;border-radius:14px;padding:13px;margin:0 0 10px;color:#e2e8f0;font-size:16px;line-height:1.45}.op b{color:#fb923c}.op.sel{border-color:#38bdf8;background:#172a46}.op.ok{border-color:#22c55e;background:#12301f}.op.ko{border-color:#ef4444;background:#3a1618}
+.go{width:100%;padding:16px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-weight:700;font-size:18px;margin:4px 0 12px}.go:disabled{background:#334155;color:#94a3b8}
+.two{display:flex;gap:10px}.two .no{background:#7f1d1d}.two .si{background:#166534}
+.res{font-size:21px;font-weight:700;margin:6px 0 10px}.rec{border:2px solid #facc15}.rec i,.lab{font-style:normal;color:#facc15;font-weight:700;display:block;font-size:14px}.why p{margin:8px 0 0}.warn{color:#fbbf24;font-size:14px}.word{font-size:26px;font-weight:700;text-align:center;padding:40px 16px}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff;margin:10px 0}
+</style></head><body><main><header><a href="../../" id="ini" aria-label="Inicio">🏠</a><h1>AWS IA · AIP-C01</h1><span id="prog"></span></header><div id="v"></div></main><script>
+const V=document.getElementById('v'),PR=document.getElementById('prog'),K='fc_aws_key',S='fc_aws_v1',DIAS=[1,3,7,21];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls={g(k){try{return localStorage.getItem(k)}catch{return null}},s(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const iso=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+let D=[],st={};try{st=JSON.parse(ls.g(S))||{}}catch{}
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),arr=x=>Array.isArray(x)?x:[x];
+async function abrir(k){const e=await(await fetch('mazo.json')).json(),key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.d))))}
+async function ini(){const h=location.hash.slice(1);if(h)history.replaceState(null,'',location.pathname);const k=h||ls.g(K);
+ if(!k)return pedir('');try{D=await abrir(k);ls.s(K,k);home()}catch(e){pedir('No se pudo abrir. Revisa la clave o la conexión.')}}
+function pedir(m){PR.textContent='';V.innerHTML=`<div class="box">🔒 Abre el enlace que te mandé por WhatsApp, o pega aquí la clave.<input id="k" autocomplete="off" placeholder="Clave"><div class="warn">${m}</div></div><button class="go" id="g">Abrir</button>`;
+ document.getElementById('g').onclick=()=>{location.hash=document.getElementById('k').value.trim().split('#').pop();ini()}}
+const listas=()=>D.filter(c=>c.correcta),toca=c=>!st[c.n]||st[c.n].due<=iso();
+function guardar(c,ok){const r=st[c.n]||{box:0,ok:0,ko:0};ok?(r.ok++,r.box=Math.min(r.box+1,4),r.due=iso(DIAS[r.box-1])):(r.ko++,r.box=0,r.due=iso());r.ult=ok;st[c.n]=r;ls.s(S,JSON.stringify(st))}
+function home(){PR.textContent='';scrollTo(0,0);const L=listas(),h=L.filter(toca),m=L.filter(c=>st[c.n]&&!st[c.n].ult),p=D.filter(c=>!c.correcta);
+ V.innerHTML=`<div class="stats"><div><b>${L.length}</b>cards</div><div><b>${h.length}</b>para hoy</div><div><b>${m.length}</b>falladas</div></div>
+ <button class="big p" id="a"><b>🎯 Practicar lo de hoy</b><span>${h.length?h.length+' por responder':'Nada pendiente. Vuelve mañana 🎉'}</span></button>
+ <button class="big" id="b"><b>😕 Solo las que fallé</b><span>${m.length||'Ninguna'}</span></button><button class="big" id="c"><b>🔀 Todas, mezcladas</b><span>Como un simulado</span></button>
+ <button class="big" id="d"><b>🔤 Palabras clave</b><span>Términos de AWS, toca para ver qué significan</span></button>${p.length?`<button class="big" id="e"><b>⏳ Sin responder</b><span>${p.length} · mándame tu respuesta por WhatsApp</span></button>`:''}`;
+ const mz=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),on=(i,a)=>{const e=document.getElementById(i);if(e)e.onclick=()=>a.length&&quiz(a,0,0)};
+ on('a',h);on('b',m);on('c',mz(L));on('e',p);document.getElementById('d').onclick=()=>{const w={};D.forEach(c=>Object.assign(w,c.terminos));palabra(mz(Object.entries(w)),0)}}
+function fin(a,b){V.innerHTML=`<div class="box" style="text-align:center"><div class="word">${b==null?'¡Listo! 🎉':b+' de '+a}</div>${b==null?'Repasaste '+a+' palabras.':'Las que fallaste vuelven hoy. Las demás, en unos días.'}</div><button class="go" id="g">Volver</button>`;document.getElementById('g').onclick=home}
+function quiz(Q,i,ac){if(i>=Q.length)return Q[0].correcta?fin(Q.length,ac):home();scrollTo(0,0);const c=Q[i],n=c.elegir||1,sel=new Set();PR.textContent=(i+1)+' / '+Q.length;
+ V.innerHTML=`<div class="box"><span class="tag">CARD ${c.n}${n>1?' · ELIGE '+n:''}</span>\n${esc(c.pregunta_es)}</div>${Object.entries(c.opciones_es).map(([k,t])=>`<button class="op" data-k="${k}"><b>${k}</b><span>${esc(t)}</span></button>`).join('')}<div id="r"></div><button class="go" id="g" disabled>${c.correcta?'Responder':'Elige y mándame la letra'}</button><button class="big" id="s"><span>Salir</span></button>`;
+ const g=document.getElementById('g'),ops=[...V.querySelectorAll('.op')];document.getElementById('s').onclick=home;
+ ops.forEach(o=>o.onclick=()=>{if(g.dataset.f)return;const k=o.dataset.k;if(sel.has(k))sel.delete(k);else{if(n===1)sel.clear();if(sel.size<n)sel.add(k)}ops.forEach(x=>x.classList.toggle('sel',sel.has(x.dataset.k)));if(c.correcta)g.disabled=sel.size!==n});
+ g.onclick=()=>{if(g.dataset.f)return quiz(Q,i+1,ac);const R=arr(c.correcta),ok=R.length===sel.size&&R.every(k=>sel.has(k));guardar(c,ok);if(ok)ac++;g.dataset.f=1;g.textContent=i+1<Q.length?'Siguiente ▶':'Terminar';
+  ops.forEach(o=>{const k=o.dataset.k;o.classList.remove('sel');if(R.includes(k))o.classList.add('ok');else if(sel.has(k))o.classList.add('ko')});
+  const r=document.getElementById('r');r.innerHTML=`<div class="res">${ok?'✅ ¡Correcto!':'❌ Era '+R.join(' y ')}</div>${c.correcta_confirmada===false?'<p class="warn">⚠ Respuesta por confirmar con la explicación oficial.</p>':''}<div class="box rec"><i>💡 PARA RECORDAR</i>${esc(c.recordar)}</div><div class="box why"><span class="lab">POR QUÉ</span>${esc(c.por_que)}</div><div class="box why"><span class="lab">POR QUÉ NO LAS OTRAS</span>${Object.entries(c.por_que_no||{}).map(([k,t])=>`<p><b>${k}.</b> ${esc(t)}</p>`).join('')}</div>`;r.scrollIntoView({behavior:'smooth',block:'start'})}}
+function palabra(W,i){if(i>=W.length)return fin(W.length,null);PR.textContent=(i+1)+' / '+W.length;const [t,d]=W[i];
+ V.innerHTML=`<div class="box word" id="w">${esc(t)}</div><button class="go" id="g">Ver significado</button><button class="big" id="s"><span>Salir</span></button>`;document.getElementById('s').onclick=home;let v=0;
+ document.getElementById('w').onclick=document.getElementById('g').onclick=()=>{if(v)return palabra(W,i+1);v=1;document.getElementById('w').insertAdjacentHTML('beforeend',`<div style="font-size:18px;font-weight:400;margin-top:18px">${esc(d)}</div>`);document.getElementById('g').textContent='Siguiente ▶'}}
+ini();addEventListener('hashchange',()=>location.hash&&ini());if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js',{scope:'../../'});
+</script></body></html>
