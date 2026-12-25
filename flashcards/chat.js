@@ -43,7 +43,7 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
     try {
       if (!navigator.onLine) throw Error('Sin internet. Las cards funcionan, pero el chat necesita conexión.');
       const r = await fetch(URL_CHAT, {method: 'POST', signal: corte.signal, headers: {'content-type': 'application/json', authorization: 'Bearer ' + await token(clave || '')},
-        body: JSON.stringify({pregunta: card.pregunta_es, opciones: card.opciones_es, respondida: si, mensajes: [...H.slice(-12), {role: 'user', content: q}],
+        body: JSON.stringify({pregunta: (card.contexto ? 'Contexto: ' + card.contexto + '\n' : '') + card.pregunta_es, opciones: card.opciones_es, respondida: si, mensajes: [...H.slice(-12), {role: 'user', content: q}],
           ...(si ? {elegida: e.join(', '), correcta: arr(card.correcta).join(', '), por_que: card.por_que, por_que_no: card.por_que_no, recordar: card.recordar} : {})})});
       if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || 'No pude responder. Intenta otra vez.');
       const rd = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = '';
