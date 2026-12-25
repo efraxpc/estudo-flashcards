@@ -1,8 +1,8 @@
 // Estudo IA – un solo service worker en la raíz: portada + flashcards + pizarras (lista en pizarras/precache.js)
 importScripts('pizarras/precache.js');
-const C = 'estudo-v6';
+const C = 'estudo-v7';
 const A = 'estudo-audio-v1';  // audios de las pizarras: NO se precachean (pesan); se guardan al reproducirlos y sobreviven a los cambios de versión
-const F = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'flashcards/aula1/', 'flashcards/aula1/index.html', 'flashcards/aws-aip-c01/', 'flashcards/aws-aip-c01/mazo.json', 'flashcards/gcp-paa/', 'flashcards/gcp-paa/mazo.json']
+const F = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'flashcards/aula1/', 'flashcards/aula1/index.html', 'flashcards/aws-aip-c01/', 'flashcards/aws-aip-c01/mazo.json', 'flashcards/gcp-paa/', 'flashcards/gcp-paa/mazo.json', 'flashcards/libro-agentic/', 'flashcards/libro-agentic/mazo.json']
   .concat(self.PIZARRAS_FILES || []);
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(F))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== A).map(x => caches.delete(x))))); self.clients.claim(); });
