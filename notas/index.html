@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0f172a"><link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/icon-192.png">
+<title>Mis notas de ADK</title><style>
+:root{--bg:#faf6ec;--card:#fff;--bd:#e0d8c6;--tx:#1f2937;--mu:#5b6472;--go:#1d4ed8;--cod:#f1ebdc;--okb:#e3f6e8;--ok:#15803d}
+.osc{--bg:#0f172a;--card:#1e293b;--bd:#334155;--tx:#e2e8f0;--mu:#a3b1c6;--go:#7db0ff;--cod:#0b1222;--okb:#12301f;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{background:var(--bg)}
+body{margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:720px;margin:0 auto}button,input{font:inherit;color:inherit}a{color:var(--go)}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:10px}header a,header button{font-size:22px;text-decoration:none;background:none;border:0;padding:8px;cursor:pointer}h1{font-size:18px;margin:0;flex:1}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);margin:6px 0 10px}
+.mu{color:var(--mu);font-size:15px;margin:0 0 8px}.tema{font-size:19px;margin:26px 0 6px}
+.q{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--bd);padding:13px 2px;cursor:pointer;line-height:1.45}.q b{color:var(--mu);min-width:1.6em;text-align:right;font-weight:600}
+article h2{font-size:25px;line-height:1.28;margin:10px 0 4px}article{overflow-wrap:anywhere}article p{margin:.75em 0}article ul,article ol{padding-left:1.3em}article li{margin:.35em 0}
+article img{display:block;max-width:100%;height:auto;margin:16px auto;border-radius:10px;cursor:zoom-in}
+code{font:.88em Consolas,Menlo,monospace;background:var(--cod);padding:.1em .35em;border-radius:4px}pre{background:var(--cod);border:1px solid var(--bd);border-radius:10px;padding:13px;overflow-x:auto;line-height:1.5}pre code{background:none;padding:0;overflow-wrap:normal}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}th{text-align:left}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top;min-width:120px;overflow-wrap:normal}
+blockquote{margin:18px 0;padding:12px 16px;background:var(--okb);border-radius:10px}blockquote:before{content:'Para decir en la entrevista';display:block;font-size:14px;font-weight:700;color:var(--ok)}blockquote p{margin:.2em 0}
+.nav{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:20px}.nav button,.go{flex:1;padding:13px;border-radius:14px;border:2px solid var(--go);background:var(--card);font-weight:700;cursor:pointer}.nav button:disabled{opacity:.4;border-color:var(--bd);cursor:default}.go{width:100%}
+#zoom{position:fixed;inset:0;background:#020617;overflow:auto;z-index:9}#zoom img{display:block;margin:auto;width:max(100%,900px);max-width:none;height:auto}#zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;background:#1e293b;color:#fff;border:1px solid #64748b;border-radius:10px;padding:9px 15px;cursor:pointer}
+@media(min-width:960px){#zoom img{width:auto;max-width:100%}}
+@media print{header,.nav{display:none}}
+</style></head><body><main><header><a href="../" id="ini" aria-label="Inicio">🏠</a><h1 id="tit">Mis notas de ADK</h1><button id="luz" aria-label="Cambiar entre claro y oscuro">🌙</button></header><div id="v"><p class="mu">Abriendo tus notas…</p></div></main><script>
+const el = x => document.getElementById(x), V = el('v'), K = 'fc_lib_key';   // misma clave que el mazo del libro
+const ls = {g(k) { try { return localStorage.getItem(k); } catch { return null; } }, s(k, v) { try { localStorage.setItem(k, v); } catch {} }};
+const luz = o => { document.documentElement.classList.toggle('osc', o); el('luz').textContent = o ? '☀️' : '🌙'; document.querySelector('[name=theme-color]').content = o ? '#0f172a' : '#faf6ec'; };
+luz((ls.g('notas_osc') ?? ls.g('fc_lib_osc') ?? '1') === '1'); el('luz').onclick = () => { const o = !document.documentElement.classList.contains('osc'); ls.s('notas_osc', o ? '1' : '0'); luz(o); };
+let D = null, Q = [], busca = '', alto = 0;
+const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function abrir(k) {
+  const r = await fetch('notas.bin'); if (!r.ok) throw Error('red'); const b = new Uint8Array(await r.arrayBuffer());
+  const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']);
+  D = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12))));
+  Q = D.temas.flatMap(t => t.q); const d = document.createElement('div'); Q.forEach(q => { d.innerHTML = q.c.replace(/src="[^"]*"/g, ''); q.b = plano(q.t + ' ' + d.textContent); d.innerHTML = q.t; q.p = d.textContent; });
+}
+async function ini() {
+  const h = location.hash.slice(1); if (/^q\d+$/.test(h) || !h) { const k = ls.g(K); if (!k) return pedir(''); try { await abrir(k); ruta(); } catch { pedir('No se pudieron abrir. Revisa la conexión o la clave.'); } return; }
+  history.replaceState(null, '', location.pathname); try { await abrir(h); ls.s(K, h); ruta(); } catch { pedir('Esa clave no abre las notas.'); }
+}
+function pedir(m) {
+  V.innerHTML = `<p>Estas notas usan la misma clave que las cards del libro. Abre primero ese mazo en este equipo, o pega la clave aquí.</p><input id="k" autocomplete="off" aria-label="Clave"><p class="mu" role="status">${m}</p><button class="go" id="g">Abrir</button>`;
+  el('g').onclick = () => { const k = el('k').value.trim().split('#').pop(); if (k) { location.hash = k; ini(); } };
+}
+function ruta() { const m = /^#q(\d+)$/.exec(location.hash), i = m ? Q.findIndex(q => q.n === +m[1]) : -1; i < 0 ? indice() : nota(i); }
+function indice() {
+  document.title = 'Mis notas de ADK'; V.innerHTML = `<input id="b" type="search" placeholder="Buscar, por ejemplo: memoria" aria-label="Buscar en las notas"><p class="mu" id="c" role="status"></p><div id="l"></div>`;
+  const pintar = () => { const p = plano(busca).split(/\s+/).filter(Boolean), ok = q => p.every(x => q.b.includes(x)), n = Q.filter(ok).length;
+    el('c').textContent = p.length ? (n === 1 ? '1 pregunta' : n + ' preguntas') : `${Q.length} preguntas, actualizado el ${D.fecha}`;
+    el('l').innerHTML = D.temas.map(t => { const L = t.q.filter(ok); return L.length ? `<h2 class="tema">${t.t}</h2>${L.map(q => `<button class="q" data-n="${q.n}"><b>${q.n}</b><span>${q.t}</span></button>`).join('')}` : ''; }).join('') || '<p>No encontré nada. Prueba con otra palabra.</p>';
+    document.querySelectorAll('.q').forEach(b => b.onclick = () => { alto = scrollY; location.hash = 'q' + b.dataset.n; }); };
+  el('b').value = busca; el('b').oninput = e => { busca = e.target.value; pintar(); }; pintar(); scrollTo(0, alto);
+}
+function nota(i) {
+  const q = Q[i]; document.title = q.p; V.innerHTML = `<p class="mu"><a href="#">Todas las preguntas</a></p><article><h2>${q.n}. ${q.t}</h2><p class="mu">${q.f}</p>${q.c}</article><div class="nav"><button id="an" ${i ? '' : 'disabled'}>Anterior</button><button id="si" ${i + 1 < Q.length ? '' : 'disabled'}>Siguiente</button></div>`;
+  document.querySelectorAll('article table').forEach(t => { const d = document.createElement('div'); d.className = 'tab'; t.replaceWith(d); d.append(t); });
+  document.querySelectorAll('article a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+  document.querySelectorAll('article img').forEach(m => { m.tabIndex = 0; m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Ampliar gráfico'); m.onclick = () => zoom(m.src); m.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); zoom(m.src); } }; });
+  el('an').onclick = () => location.hash = 'q' + Q[i - 1].n; el('si').onclick = () => location.hash = 'q' + Q[i + 1].n; scrollTo(0, 0);
+}
+const cerrar = () => { const z = el('zoom'); if (z) z.remove(); document.body.style.overflow = ''; };
+function zoom(src) { cerrar(); const z = document.createElement('div'); z.id = 'zoom'; z.innerHTML = '<img alt=""><button>Cerrar</button>'; z.querySelector('img').src = src; document.body.append(z); document.body.style.overflow = 'hidden'; z.querySelector('button').onclick = cerrar; z.querySelector('button').focus(); }
+addEventListener('hashchange', () => { cerrar(); if (!D || (location.hash.length > 1 && !/^#q\d+$/.test(location.hash))) return; ruta(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') return cerrar(); if (el('zoom') || e.ctrlKey || e.altKey || e.metaKey || document.activeElement.tagName === 'INPUT') return; const b = e.key === 'ArrowRight' ? el('si') : e.key === 'ArrowLeft' ? el('an') : null; if (b && !b.disabled) b.click(); });
+ini(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', {scope: '../'});
+</script></body></html>
