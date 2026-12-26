@@ -15,9 +15,10 @@ article img{display:block;max-width:100%;height:auto;margin:16px auto;border-rad
 code{font:.88em Consolas,Menlo,monospace;background:var(--cod);padding:.1em .35em;border-radius:4px}pre{background:var(--cod);border:1px solid var(--bd);border-radius:10px;padding:13px;overflow-x:auto;line-height:1.5}pre code{background:none;padding:0;overflow-wrap:normal}
 .tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}th{text-align:left}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top;min-width:120px;overflow-wrap:normal}
 blockquote{margin:18px 0;padding:12px 16px;background:var(--okb);border-radius:10px}blockquote:before{content:'Para decir en la entrevista';display:block;font-size:14px;font-weight:700;color:var(--ok)}blockquote p{margin:.2em 0}
+#mapa{padding:0;border:2px solid var(--bd);border-radius:14px;overflow:hidden;background:#020617;width:100%;display:block;cursor:zoom-in}#mapa img{display:block;width:100%;height:auto}
 .nav{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:20px}.nav button,.go{flex:1;padding:13px;border-radius:14px;border:2px solid var(--go);background:var(--card);font-weight:700;cursor:pointer}.nav button:disabled{opacity:.4;border-color:var(--bd);cursor:default}.go{width:100%}
-#zoom{position:fixed;inset:0;background:#020617;overflow:auto;z-index:9}#zoom img{display:block;margin:auto;width:max(100%,900px);max-width:none;height:auto}#zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;background:#1e293b;color:#fff;border:1px solid #64748b;border-radius:10px;padding:9px 15px;cursor:pointer}
-@media(min-width:960px){#zoom img{width:auto;max-width:100%}}
+#zoom{position:fixed;inset:0;background:#020617;overflow:auto;z-index:9}#zoom img{display:block;margin:auto;width:max(100%,900px);max-width:none;height:auto;cursor:zoom-out}#zoom.gr img{width:1800px}#zoom.todo img{width:100%;cursor:zoom-in}#zoom button{position:fixed;top:calc(10px + env(safe-area-inset-top));right:14px;background:#1e293b;color:#fff;border:1px solid #64748b;border-radius:10px;padding:9px 15px;cursor:pointer}
+@media(min-width:960px){#zoom:not(.gr):not(.todo) img{width:auto;max-width:100%}}
 @media print{header,.nav{display:none}}
 </style></head><body><main><header><a href="../" id="ini" aria-label="Inicio">🏠</a><h1 id="tit">Mis notas de ADK</h1><button id="luz" aria-label="Cambiar entre claro y oscuro">🌙</button></header><div id="v"><p class="mu">Abriendo tus notas…</p></div></main><script>
 const el = x => document.getElementById(x), V = el('v'), K = 'fc_lib_key';   // misma clave que el mazo del libro
@@ -43,11 +44,12 @@ function pedir(m) {
 }
 function ruta() { const m = /^#q(\d+)$/.exec(location.hash), i = m ? Q.findIndex(q => q.n === +m[1]) : -1; i < 0 ? indice() : nota(i); }
 function indice() {
-  document.title = 'Mis notas de ADK'; V.innerHTML = `<input id="b" type="search" placeholder="Buscar, por ejemplo: memoria" aria-label="Buscar en las notas"><p class="mu" id="c" role="status"></p><div id="l"></div>`;
+  document.title = 'Mis notas de ADK'; V.innerHTML = `<button id="mapa" aria-label="Ampliar mi mapa grande"><img alt="Mi mapa grande: el agente completo, los pasos para diseñarlo y qué decidir en cada pieza" ${D.mapa.img}></button><p class="mu" style="margin:8px 0 20px">Toca el mapa para ampliarlo. Versión ${D.mapa.v}, ${D.mapa.f}.</p><input id="b" type="search" placeholder="Buscar, por ejemplo: memoria" aria-label="Buscar en las notas"><p class="mu" id="c" role="status"></p><div id="l"></div>`;
   const pintar = () => { const p = plano(busca).split(/\s+/).filter(Boolean), ok = q => p.every(x => q.b.includes(x)), n = Q.filter(ok).length;
     el('c').textContent = p.length ? (n === 1 ? '1 pregunta' : n + ' preguntas') : `${Q.length} preguntas, actualizado el ${D.fecha}`;
     el('l').innerHTML = D.temas.map(t => { const L = t.q.filter(ok); return L.length ? `<h2 class="tema">${t.t}</h2>${L.map(q => `<button class="q" data-n="${q.n}"><b>${q.n}</b><span>${q.t}</span></button>`).join('')}` : ''; }).join('') || '<p>No encontré nada. Prueba con otra palabra.</p>';
     document.querySelectorAll('.q').forEach(b => b.onclick = () => { alto = scrollY; location.hash = 'q' + b.dataset.n; }); };
+  el('mapa').onclick = () => zoom(el('mapa').querySelector('img').src, true);
   el('b').value = busca; el('b').oninput = e => { busca = e.target.value; pintar(); }; pintar(); scrollTo(0, alto);
 }
 function nota(i) {
@@ -58,7 +60,7 @@ function nota(i) {
   el('an').onclick = () => location.hash = 'q' + Q[i - 1].n; el('si').onclick = () => location.hash = 'q' + Q[i + 1].n; scrollTo(0, 0);
 }
 const cerrar = () => { const z = el('zoom'); if (z) z.remove(); document.body.style.overflow = ''; };
-function zoom(src) { cerrar(); const z = document.createElement('div'); z.id = 'zoom'; z.innerHTML = '<img alt=""><button>Cerrar</button>'; z.querySelector('img').src = src; document.body.append(z); document.body.style.overflow = 'hidden'; z.querySelector('button').onclick = cerrar; z.querySelector('button').focus(); }
+function zoom(src, gr) { cerrar(); const z = document.createElement('div'); z.id = 'zoom'; if (gr) z.className = 'gr'; z.innerHTML = '<img alt=""><button>Cerrar</button>'; z.querySelector('img').src = src; if (gr) z.querySelector('img').onclick = e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, g = z.classList.toggle('gr'); z.classList.toggle('todo', !g); if (g) { const n = e.target.getBoundingClientRect(); z.scrollTo(x * n.width - innerWidth / 2, y * n.height - innerHeight / 2); } }; document.body.append(z); document.body.style.overflow = 'hidden'; z.querySelector('button').onclick = cerrar; z.querySelector('button').focus(); }
 addEventListener('hashchange', () => { cerrar(); if (!D || (location.hash.length > 1 && !/^#q\d+$/.test(location.hash))) return; ruta(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') return cerrar(); if (el('zoom') || e.ctrlKey || e.altKey || e.metaKey || document.activeElement.tagName === 'INPUT') return; const b = e.key === 'ArrowRight' ? el('si') : e.key === 'ArrowLeft' ? el('an') : null; if (b && !b.disabled) b.click(); });
 ini(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', {scope: '../'});
