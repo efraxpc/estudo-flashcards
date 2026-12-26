@@ -30,7 +30,7 @@ let D = null, Q = [], busca = '', alto = 0;
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function abrir(k) {
-  const r = await fetch('notas.bin'); if (!r.ok) throw Error('red'); const b = new Uint8Array(await r.arrayBuffer());
+  const r = await fetch('notas.bin', {cache: 'no-cache'}); if (!r.ok) throw Error('red'); const b = new Uint8Array(await r.arrayBuffer());
   const key = await crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt']);
   D = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12))));
   Q = D.temas.flatMap(t => t.q); const d = document.createElement('div'); Q.forEach(q => { d.innerHTML = q.c.replace(/src="[^"]*"/g, ''); q.b = plano(q.t + ' ' + d.textContent); d.innerHTML = q.t; q.p = d.textContent; });
