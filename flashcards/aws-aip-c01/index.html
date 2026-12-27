@@ -17,7 +17,7 @@ header{display:flex;align-items:center;gap:8px;margin-bottom:10px}header a,heade
 .pos{margin-left:auto;font-style:normal;font-weight:700;font-size:18px;color:var(--go);white-space:nowrap}.osc .pos{color:var(--t1)}
 .nav{position:sticky;bottom:0;display:flex;gap:10px;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.nav button{flex:1;padding:14px;border-radius:14px;border:2px solid var(--go);background:var(--card);color:var(--tx);font-weight:700}.nav button:disabled{opacity:.4;border-color:var(--bd)}
 input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);margin:10px 0}
-</style></head><body><main><header><a href="../../" id="ini" aria-label="Inicio">🏠</a><h1>AWS IA · AIP-C01</h1><span id="prog"></span><button id="luz" aria-label="Cambiar entre claro y oscuro">🌙</button></header><div id="v"></div></main><script src="../chat.js"></script><script src="../pc.js"></script><script src="../repaso.js"></script><script src="../musica.js"></script><script>
+</style></head><body><main><header><a href="../../" id="ini" aria-label="Inicio">🏠</a><h1>AWS IA · AIP-C01</h1><span id="prog"></span><button id="luz" aria-label="Cambiar entre claro y oscuro">🌙</button></header><div id="v"></div></main><script src="../chat.js"></script><script src="../pc.js"></script><script src="../repaso.js"></script><script src="../migas.js"></script><script src="../musica.js"></script><script>
 const V=document.getElementById('v'),PR=document.getElementById('prog'),K='fc_aws_key',S='fc_aws_v1';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={g(k){try{return localStorage.getItem(k)}catch{return null}},s(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -25,7 +25,7 @@ const iso=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);d.setMinutes(d.get
 const T=['Modelos y rendimiento','Seguridad y acceso','Despliegue','Datos y RAG','Agentes','Costos y monitoreo'],col=t=>T.includes(t)?`--t:var(--t${T.indexOf(t)+1})`:'';
 const luz=o=>{document.documentElement.classList.toggle('osc',o);document.getElementById('luz').textContent=o?'☀️':'🌙';document.querySelector('[name=theme-color]').content=o?'#0f172a':'#faf6ec'};luz(ls.g('fc_aws_osc')==='1');
 document.getElementById('luz').onclick=()=>{const o=!document.documentElement.classList.contains('osc');ls.s('fc_aws_osc',o?'1':'0');luz(o)};
-let D=[],st={};try{st=JSON.parse(ls.g(S))||{}}catch{}
+const MG=Migas('AWS',()=>home());let D=[],st={};try{st=JSON.parse(ls.g(S))||{}}catch{}
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),arr=x=>Array.isArray(x)?x:[x];
 async function abrir(k){const e=await(await fetch('mazo.json')).json(),key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.d))))}
@@ -34,21 +34,21 @@ async function ini(){const h=location.hash.slice(1);if(h)history.replaceState(nu
 function pedir(m){PR.textContent='';V.innerHTML=`<div class="box">🔒 Abre el enlace que te mandé por WhatsApp, o pega aquí la clave.<input id="k" autocomplete="off" placeholder="Clave"><div class="warn">${m}</div></div><button class="go" id="g">Abrir</button>`;
  document.getElementById('g').onclick=()=>{location.hash=document.getElementById('k').value.trim().split('#').pop();ini()}}
 const listas=()=>D.filter(c=>c.correcta),RP=Repaso(()=>st,()=>ls.s(S,JSON.stringify(st)),iso),{toca,sesion}=RP,guardar=RP.responde,CAT=[['🔴','Urgente','#dc2626'],['🟡','Más o menos','#eab308'],['🟢','Ya la sé','#16a34a'],['⚪','Nueva','#94a3b8']];
-function home(){PR.textContent='';scrollTo(0,0);const L=listas(),h=L.filter(toca),m=L.filter(c=>!RP.nueva(c)&&!st[c.n].ult),p=D.filter(c=>!c.correcta);
+function home(){MG.raiz();PR.textContent='';scrollTo(0,0);const L=listas(),h=L.filter(toca),m=L.filter(c=>!RP.nueva(c)&&!st[c.n].ult),p=D.filter(c=>!c.correcta);
  V.innerHTML=`<div class="stats"><div><b>${L.length}</b>cards</div><div><b>${h.length}</b>para hoy</div><div><b>${m.length}</b>falladas</div></div>
  <button class="big p" id="a"><b>🧠 Repaso inteligente</b><span>Primero las que estás por olvidar y las que fallas, más algunas nuevas.</span></button>
  <button class="big" id="rg"><b>📊 Mi registro</b><span>Aciertos, fallos, veces abierta y cuándo vuelve cada card</span></button>
  <button class="big" id="b"><b>😕 Solo las que fallé</b><span>${m.length||'Ninguna'}</span></button><button class="big" id="c"><b>🔀 Todas, mezcladas</b><span>Como un simulado</span></button>
  <button class="big" id="d"><b>🔤 Palabras clave</b><span>Términos de AWS, toca para ver qué significan</span></button>${p.length?`<button class="big" id="e"><b>⏳ Sin responder</b><span>${p.length} · mándame tu respuesta por WhatsApp</span></button>`:''}<div class="ley">${T.filter(t=>D.some(c=>c.tema===t)).map(t=>`<span style="${col(t)}">● ${t}</span>`).join('')}</div>`;
- const mz=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),on=(i,a)=>{const e=document.getElementById(i);if(e)e.onclick=()=>a.length&&quiz(a,0,0)};
- document.getElementById('a').onclick=()=>L.length&&quiz(sesion(L,15),0,0);document.getElementById('rg').onclick=()=>RP.registro(V,L,CAT,esc,c=>quiz([c],0,0),home);on('b',m);on('c',mz(L));on('e',p);document.getElementById('d').onclick=()=>{const w={};D.forEach(c=>Object.assign(w,c.terminos));palabra(mz(Object.entries(w)),0)}}
-function fin(a,b){V.innerHTML=`<div class="box" style="text-align:center"><div class="word">${b==null?'¡Listo! 🎉':b+' de '+a}</div>${b==null?'Repasaste '+a+' palabras.':'Las que fallaste vuelven hoy. Las demás, en unos días.'}</div><button class="go" id="g">Volver</button>`;document.getElementById('g').onclick=home}
+ const mz=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),on=(i,a)=>{const e=document.getElementById(i);if(e)e.onclick=()=>a.length&&MG.entra(nom(i,e),()=>quiz(a,0,0))};const nom=(i,e)=>/^s\d/.test(i)?CAT[+i[1]][1]:e.querySelector('b').textContent.replace(/^[^\p{L}\d]+/u,'');
+ document.getElementById('a').onclick=()=>L.length&&MG.entra('Repaso inteligente',()=>quiz(sesion(L,15),0,0));document.getElementById('rg').onclick=()=>MG.entra('Mi registro',()=>RP.registro(V,L,CAT,esc,c=>MG.entra('Card '+c.n,()=>quiz([c],0,0)),()=>MG.sube()));on('b',m);on('c',mz(L));on('e',p);document.getElementById('d').onclick=()=>{const w={};D.forEach(c=>Object.assign(w,c.terminos));MG.entra('Palabras clave',()=>palabra(mz(Object.entries(w)),0))}}
+function fin(a,b){V.innerHTML=`<div class="box" style="text-align:center"><div class="word">${b==null?'¡Listo! 🎉':b+' de '+a}</div>${b==null?'Repasaste '+a+' palabras.':'Las que fallaste vuelven hoy. Las demás, en unos días.'}</div><button class="go" id="g">Volver</button>`;document.getElementById('g').onclick=()=>MG.sube()}
 const nav=(i,n)=>`<div class="nav"><button id="an" ${i?'':'disabled'}>◀ Anterior</button><button id="si">${i+1<n?'Siguiente ▶':'Terminar'}</button></div>`;
 function quiz(Q,i,A){A=A||{};const el=x=>document.getElementById(x);
- if(i>=Q.length){const h=Q.filter(c=>A[c.n]);return h.length?fin(h.length,h.filter(c=>A[c.n].ok).length):home()}
- scrollTo(0,0);const c=Q[i],vs=Q.vs=Q.vs||{};if(!A[c.n]&&!vs[i]){vs[i]=1;RP.vio(c)}const n=c.elegir||1,sel=new Set(),ord=c.tipo==='orden';PR.textContent=(i+1)+' / '+Q.length;
+ if(i>=Q.length){const h=Q.filter(c=>A[c.n]);return h.length?fin(h.length,h.filter(c=>A[c.n].ok).length):MG.sube()}
+ scrollTo(0,0);const c=Q[i],vs=Q.vs=Q.vs||{};if(!A[c.n]&&!vs[i]){vs[i]=1;RP.vio(c)}MG.ahora(()=>quiz(Q,i,A),'card '+c.n);const n=c.elegir||1,sel=new Set(),ord=c.tipo==='orden';PR.textContent=(i+1)+' / '+Q.length;
  V.innerHTML=`<div class="box preg" style="${col(c.tema)}"><span class="tag">${esc(c.tema||'')} · CARD ${c.n}${ord?' · ORDENA LOS PASOS':n>1?' · ELIGE '+n:''}</span>\n${esc(c.pregunta_es)}</div>${ord?'<p class="warn">Toca los pasos en orden: 1, 2, 3… Toca otra vez para quitar uno.</p>':''}${Object.entries(c.opciones_es).map(([k,t])=>`<button class="op" data-k="${k}"><b>${k}</b><span>${esc(t)}</span>${ord?'<em class="pos"></em>':''}</button>`).join('')}<div id="r"></div><button class="go" id="g" disabled>${c.correcta?'Responder':ord?'Ordena y mándame las letras':'Elige y mándame la letra'}</button><button class="big" id="s"><span>Salir</span></button><div id="ch"></div>${nav(i,Q.length)}`;
- const g=el('g'),ops=[...V.querySelectorAll('.op')];el('s').onclick=home;el('an').onclick=()=>quiz(Q,i-1,A);el('si').onclick=()=>quiz(Q,i+1,A);
+ const g=el('g'),ops=[...V.querySelectorAll('.op')];el('s').onclick=()=>MG.sube();el('an').onclick=()=>quiz(Q,i-1,A);el('si').onclick=()=>quiz(Q,i+1,A);
  const chat=window.ChatCard?ChatCard(el('ch'),c,'aws',ls.g(K),()=>A[c.n]?A[c.n].ks:null):()=>{};
  const ver=(ks,baja)=>{chat();const R=arr(c.correcta),ok=A[c.n].ok;g.style.display='none';
   ops.forEach(o=>{const k=o.dataset.k;o.classList.remove('sel');if(ord){const q=R.indexOf(k),m=ks.indexOf(k);o.classList.add(q===m?'ok':'ko');o.querySelector('.pos').textContent=q===m?q+1:(m+1)+' → '+(q+1)}else if(R.includes(k))o.classList.add('ok');else if(ks.includes(k))o.classList.add('ko')});
@@ -56,8 +56,8 @@ function quiz(Q,i,A){A=A||{};const el=x=>document.getElementById(x);
  ops.forEach(o=>o.onclick=()=>{if(A[c.n])return;const k=o.dataset.k;if(sel.has(k))sel.delete(k);else{if(n===1)sel.clear();if(sel.size<n)sel.add(k)}ops.forEach(x=>{x.classList.toggle('sel',sel.has(x.dataset.k));if(ord)x.querySelector('.pos').textContent=sel.has(x.dataset.k)?[...sel].indexOf(x.dataset.k)+1:''});if(c.correcta)g.disabled=sel.size!==n});
  g.onclick=()=>{const R=arr(c.correcta),ks=[...sel],ok=R.length===ks.length&&R.every((k,q)=>ord?ks[q]===k:sel.has(k));A[c.n]={ks,ok};guardar(c,ok);ver(ks,true)};
  if(A[c.n])ver(A[c.n].ks,false)}
-function palabra(W,i){const el=x=>document.getElementById(x);if(i>=W.length)return fin(W.length,null);PR.textContent=(i+1)+' / '+W.length;const [t,d]=W[i];
- V.innerHTML=`<div class="box word" id="w">${esc(t)}</div><button class="go" id="g">Ver significado</button><button class="big" id="s"><span>Salir</span></button>${nav(i,W.length)}`;el('s').onclick=home;el('an').onclick=()=>palabra(W,i-1);el('si').onclick=()=>palabra(W,i+1);
+function palabra(W,i){const el=x=>document.getElementById(x);if(i>=W.length)return fin(W.length,null);PR.textContent=(i+1)+' / '+W.length;MG.ahora(()=>palabra(W,i));const [t,d]=W[i];
+ V.innerHTML=`<div class="box word" id="w">${esc(t)}</div><button class="go" id="g">Ver significado</button><button class="big" id="s"><span>Salir</span></button>${nav(i,W.length)}`;el('s').onclick=()=>MG.sube();el('an').onclick=()=>palabra(W,i-1);el('si').onclick=()=>palabra(W,i+1);
  el('w').onclick=el('g').onclick=()=>{if(el('g').style.display)return;el('g').style.display='none';el('w').insertAdjacentHTML('beforeend',`<div style="font-size:18px;font-weight:400;margin-top:18px">${esc(d)}</div>`)}}
 ini();addEventListener('hashchange',()=>location.hash&&ini());if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js',{scope:'../../'});
 </script></body></html>
