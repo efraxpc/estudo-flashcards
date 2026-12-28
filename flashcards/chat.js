@@ -1,6 +1,6 @@
 // Chat con Claude dentro de cada card. La clave de Claude vive en el servidor (proyecto cards-chat), nunca aquí.
 (() => {
-const URL_CHAT = window.CHAT_URL || 'https://chat.efrainguerrero.dev/', HIST = {};
+const URL_CHAT = window.CHAT_URL || 'https://chat.efrainguerrero.dev/', HIST = {}, MAX_DUDA = 6000;   // mismo límite que el servidor (cards-chat)
 const VOZ = window.SpeechRecognition || window.webkitSpeechRecognition;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/^[-*] /gm, '• ');
@@ -26,35 +26,57 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
   const callar = () => { if (oido) { const o = oido; oido = null; o.fin(); } };
   const pintar = () => {
     callar();
-    caja.innerHTML = `<div class="cht"><div class="lab" style="margin:14px 0 8px">💬 PREGÚNTALE A CLAUDE</div><div class="ms" aria-live="polite">${H.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'c'}">${fmt(m.content)}</div>`).join('')}</div><div class="ch">${atajos().map(a => `<button type="button">${esc(a)}</button>`).join('')}</div><form><textarea rows="1" maxlength="1500" placeholder="Escribe tu duda" aria-label="Tu duda"></textarea><button aria-label="Enviar">➤</button>${VOZ ? '<button type="button" class="mic" aria-label="Dictar tu duda" aria-pressed="false">🎤</button>' : ''}</form><p class="av" role="status"></p></div>`;
+    caja.innerHTML = `<div class="cht"><div class="lab" style="margin:14px 0 8px">💬 PREGÚNTALE A CLAUDE</div><div class="ms" aria-live="polite">${H.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'c'}">${fmt(m.content)}</div>`).join('')}</div><div class="ch">${atajos().map(a => `<button type="button">${esc(a)}</button>`).join('')}</div><form><textarea rows="1" maxlength="${MAX_DUDA}" placeholder="Escribe tu duda" aria-label="Tu duda"></textarea><button aria-label="Enviar">➤</button>${VOZ ? '<button type="button" class="mic" aria-label="Dictar tu duda" aria-pressed="false">🎤</button>' : ''}</form><p class="av" role="status"></p></div>`;
     caja.querySelectorAll('.ch button').forEach(b => b.onclick = () => enviar(b.textContent));
     const t = caja.querySelector('textarea');
     t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 4, 160) + 'px'; };
     caja.querySelector('form').onsubmit = ev => { ev.preventDefault(); enviar(t.value); };
-    const mic = caja.querySelector('.mic'); if (mic) mic.onclick = () => oido ? oido.r.stop() : dictar(t, mic);
+    const mic = caja.querySelector('.mic'); if (mic) mic.onclick = () => oido ? oido.parar() : dictar(t, mic);
   };
   // La voz la convierte en texto el navegador, sin costo. Solo se envía a Claude cuando él toca ➤
+  // El navegador corta la escucha en cada pausa: se vuelve a encender sola hasta que él toque ⏹️ o pasen 30 s en silencio
   function dictar(t, mic) {
-    const r = new VOZ(), av = caja.querySelector('.av'), antes = t.value.trim(), M = window.Musica;
-    let msg = '';
+    const r = new VOZ(), av = caja.querySelector('.av'), M = window.Musica, inicio = t.value.trim();
+    let msg = '', antes = inicio, seguir = true, voz = Date.now(), arranque = 0, vacias = 0, redes = 0, ultimo = '', oyo = false;
     const musica = v => { if (M && M.vol) M.vol.gain.setTargetAtTime(v, M.ctx.currentTime, .05); };
+    const listo = () => t.value.trim() !== inicio ? 'Revisa el texto y toca ➤' : 'No te escuché. Toca 🎤 y habla otra vez.';
     const fin = () => {
-      r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch {}
+      seguir = false; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch {}
       clearInterval(vigia);
       mic.classList.remove('oye'); mic.setAttribute('aria-pressed', 'false'); mic.textContent = '🎤'; av.textContent = msg;
       let v = NaN; try { v = parseFloat(localStorage.getItem('fc_mus_vol')); } catch {} musica(v >= 0 && v <= 1 ? v : .4);
     };
-    const vigia = setInterval(() => { if (!caja.isConnected) callar(); }, 200);   // cambió de card: suelta el micrófono
-    r.lang = 'es-US'; r.interimResults = true; r.continuous = false;
+    const parar = () => { seguir = false; msg = msg || listo(); try { r.stop(); } catch {} setTimeout(() => { if (oido && oido.r === r) callar(); }, 1500); };
+    const vigia = setInterval(() => {
+      if (!caja.isConnected) return callar();   // cambió de card: suelta el micrófono
+      if (seguir && Date.now() - voz > 30000) parar();
+    }, 200);
+    const empezar = () => { antes = t.value.trim(); ultimo = ''; oyo = false; arranque = Date.now(); try { r.start(); } catch { msg = 'No pude iniciar el micrófono.'; callar(); } };
+    r.lang = 'es-US'; r.interimResults = true; r.continuous = !/Android/i.test(navigator.userAgent);   // en Android, continuo repite palabras
     r.onresult = e => {
       if (!caja.isConnected) return callar();
-      const dicho = [...e.results].map(x => x[0].transcript.trim()).join(' ');
-      t.value = ((antes ? antes + ' ' : '') + dicho).slice(0, 1500); t.oninput(); msg = 'Revisa el texto y toca ➤';
+      const dicho = [...e.results].map(x => x[0].transcript.trim()).filter(Boolean).join(' ');
+      if (!dicho || dicho === ultimo) return;   // Edge manda resultados vacíos en los silencios
+      ultimo = dicho; voz = Date.now(); oyo = true; vacias = redes = 0;
+      const todo = (antes ? antes + ' ' : '') + dicho;
+      t.value = todo.slice(0, MAX_DUDA); t.oninput(); t.scrollTop = t.scrollHeight;
+      if (todo.length >= MAX_DUDA && seguir) { msg = 'Llegaste al máximo de texto. Revisa y toca ➤'; parar(); }
+      else if (!seguir && !msg.startsWith('Llegaste')) msg = listo();
     };
-    r.onerror = e => { msg = {'not-allowed': 'Permite el micrófono en el navegador para dictar.', 'service-not-allowed': 'Este navegador no permite dictar. Usa el micrófono del teclado.', 'no-speech': 'No te escuché. Toca 🎤 y habla otra vez.', network: 'El dictado necesita internet.', 'audio-capture': 'No encontré un micrófono.'}[e.error] || 'No pude escuchar. Usa el micrófono del teclado.'; };
-    r.onend = () => { if (oido && oido.r === r) callar(); };
-    oido = {r, fin}; mic.classList.add('oye'); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹️'; av.textContent = 'Te escucho…'; musica(0);
-    try { r.start(); } catch { msg = 'No pude iniciar el micrófono.'; callar(); }
+    r.onerror = e => {
+      if (e.error === 'no-speech') return;   // solo una pausa
+      if (e.error === 'network' && navigator.onLine && ++redes <= 3) return;   // corte pasajero: onend vuelve a encender
+      seguir = false;
+      msg = {'not-allowed': 'Permite el micrófono en el navegador para dictar.', 'service-not-allowed': 'Este navegador no permite dictar. Usa el micrófono del teclado.', network: 'El dictado necesita internet. Lo que ya dictaste sigue aquí.', 'audio-capture': 'No encontré un micrófono.'}[e.error] || 'Se cortó la escucha. Toca 🎤 para seguir.';
+    };
+    r.onend = () => {
+      if (!oido || oido.r !== r) return;
+      if (seguir && !oyo && Date.now() - arranque < 500 && ++vacias >= 5) { seguir = false; msg = 'No pude escuchar. Usa el micrófono del teclado.'; }
+      if (!seguir) return callar();
+      setTimeout(() => { if (seguir && oido && oido.r === r) empezar(); }, 100);
+    };
+    oido = {r, fin, parar}; mic.classList.add('oye'); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹️'; av.textContent = 'Te escucho. Puedes hacer pausas; toca ⏹️ al terminar.'; musica(0);
+    empezar();
   }
   async function enviar(q) {
     q = q.trim(); if (!q || ocupado) return;
