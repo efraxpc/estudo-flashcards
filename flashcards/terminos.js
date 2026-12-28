@@ -7,7 +7,7 @@ t-m[k=c],t-m[k=m],t-m[k=a]{font-family:ui-monospace,Consolas,Menlo,monospace;fon
 .rec t-m[k]{color:inherit}.tmley{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:14px;white-space:normal}`;
   document.head.append(css);
   let M = null, RE = null;
-  const NO = '#ch,.tag,.his,.nav,.tmley,t-m,h3,.tip,.ya,.res,.pos,script,style';
+  const NO = '#ch,.rt,.rtb,.tag,.his,.nav,.tmley,t-m,h3,.tip,.ya,.res,.pos,script,style';
   const pinta = raiz => {
     if (!RE || !document.querySelector('#v .box.preg .tag')) return;   // solo dentro de una card, no en el inicio
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), L = [];
