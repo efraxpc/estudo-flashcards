@@ -12,34 +12,17 @@ async function token(clave) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('chat:' + clave.replace(/=+$/, '')));
   return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-// elegida(): letras elegidas, o null si todavía no respondió
-window.ChatCard = (caja, card, mazo, clave, elegida) => {
-  const id = mazo + card.n, H = HIST[id] = HIST[id] || [];
-  let ocupado = false, oido = null;
-  const arr = x => Array.isArray(x) ? x : [x];
-  const atajos = () => {
-    const e = elegida();
-    if (!e || !card.correcta) return ['Dame una pista', 'Explícame la pregunta', 'Explícame los términos'];
-    const R = arr(card.correcta), mal = e.find(k => !R.includes(k)) || Object.keys(card.opciones_es).find(k => !R.includes(k));
-    return ['Explícamelo más fácil', 'Dame un ejemplo con pagos', ...(mal && card.tipo !== 'orden' ? [`¿Por qué no es la ${mal}?`] : [])];
-  };
+// Dictado para cualquier cuadro de texto dentro de caja (necesita un .av para los avisos). sigue: qué botón tocar después
+const Dictado = (caja, sigue) => {
+  let oido = null;
   const callar = () => { if (oido) { const o = oido; oido = null; o.fin(); } };
-  const pintar = () => {
-    callar();
-    caja.innerHTML = `<div class="cht"><div class="lab" style="margin:14px 0 8px">💬 PREGÚNTALE A CLAUDE</div><div class="ms" aria-live="polite">${H.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'c'}">${fmt(m.content)}</div>`).join('')}</div><div class="ch">${atajos().map(a => `<button type="button">${esc(a)}</button>`).join('')}</div><form><textarea rows="1" maxlength="${MAX_DUDA}" placeholder="Escribe tu duda" aria-label="Tu duda"></textarea><button aria-label="Enviar">➤</button>${VOZ ? '<button type="button" class="mic" aria-label="Dictar tu duda" aria-pressed="false">🎤</button>' : ''}</form><p class="av" role="status"></p></div>`;
-    caja.querySelectorAll('.ch button').forEach(b => b.onclick = () => enviar(b.textContent));
-    const t = caja.querySelector('textarea');
-    t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 4, 160) + 'px'; };
-    caja.querySelector('form').onsubmit = ev => { ev.preventDefault(); enviar(t.value); };
-    const mic = caja.querySelector('.mic'); if (mic) mic.onclick = () => oido ? oido.parar() : dictar(t, mic);
-  };
   // La voz la convierte en texto el navegador, sin costo. Solo se envía a Claude cuando él toca ➤
   // El navegador corta la escucha en cada pausa: se vuelve a encender sola hasta que él toque ⏹️ o pasen 30 s en silencio
   function dictar(t, mic) {
     const r = new VOZ(), av = caja.querySelector('.av'), M = window.Musica, inicio = t.value.trim();
     let msg = '', antes = inicio, seguir = true, voz = Date.now(), arranque = 0, vacias = 0, redes = 0, ultimo = '', oyo = false;
     const musica = v => { if (M && M.vol) M.vol.gain.setTargetAtTime(v, M.ctx.currentTime, .05); };
-    const listo = () => t.value.trim() !== inicio ? 'Revisa el texto y toca ➤' : 'No te escuché. Toca 🎤 y habla otra vez.';
+    const listo = () => t.value.trim() !== inicio ? 'Revisa el texto y toca ' + sigue : 'No te escuché. Toca 🎤 y habla otra vez.';
     const fin = () => {
       seguir = false; r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch {}
       clearInterval(vigia);
@@ -60,7 +43,7 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
       ultimo = dicho; voz = Date.now(); oyo = true; vacias = redes = 0;
       const todo = (antes ? antes + ' ' : '') + dicho;
       t.value = todo.slice(0, MAX_DUDA); t.oninput(); t.scrollTop = t.scrollHeight;
-      if (todo.length >= MAX_DUDA && seguir) { msg = 'Llegaste al máximo de texto. Revisa y toca ➤'; parar(); }
+      if (todo.length >= MAX_DUDA && seguir) { msg = 'Llegaste al máximo de texto. Revisa y toca ' + sigue; parar(); }
       else if (!seguir && !msg.startsWith('Llegaste')) msg = listo();
     };
     r.onerror = e => {
@@ -78,7 +61,31 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
     oido = {r, fin, parar}; mic.classList.add('oye'); mic.setAttribute('aria-pressed', 'true'); mic.textContent = '⏹️'; av.textContent = 'Te escucho. Puedes hacer pausas; toca ⏹️ al terminar.'; musica(0);
     empezar();
   }
-  async function enviar(q) {
+  return { callar, tocar: (t, mic) => oido ? oido.parar() : dictar(t, mic) };
+};
+window.Dictado = VOZ ? Dictado : null;
+// elegida(): letras elegidas, o null si todavía no respondió
+window.ChatCard = (caja, card, mazo, clave, elegida) => {
+  const id = mazo + card.n, H = HIST[id] = HIST[id] || [];
+  let ocupado = false;
+  const voz = Dictado(caja, '➤'), callar = voz.callar;
+  const arr = x => Array.isArray(x) ? x : [x];
+  const atajos = () => {
+    const e = elegida();
+    if (!e || !card.correcta) return ['Dame una pista', 'Explícame la pregunta', 'Explícame los términos'];
+    const R = arr(card.correcta), mal = e.find(k => !R.includes(k)) || Object.keys(card.opciones_es).find(k => !R.includes(k));
+    return ['Explícamelo más fácil', 'Dame un ejemplo con pagos', ...(mal && card.tipo !== 'orden' ? [`¿Por qué no es la ${mal}?`] : [])];
+  };
+  const pintar = () => {
+    callar();
+    caja.innerHTML = `<div class="cht"><div class="lab" style="margin:14px 0 8px">💬 PREGÚNTALE A CLAUDE</div><div class="ms" aria-live="polite">${H.map(m => `<div class="m ${m.role === 'user' ? 'u' : 'c'}">${fmt(m.content)}</div>`).join('')}</div><div class="ch">${atajos().map(a => `<button type="button">${esc(a)}</button>`).join('')}</div><form><textarea rows="1" maxlength="${MAX_DUDA}" placeholder="Escribe tu duda" aria-label="Tu duda"></textarea><button aria-label="Enviar">➤</button>${VOZ ? '<button type="button" class="mic" aria-label="Dictar tu duda" aria-pressed="false">🎤</button>' : ''}</form><p class="av" role="status"></p></div>`;
+    caja.querySelectorAll('.ch button').forEach(b => b.onclick = () => enviar(b.textContent));
+    const t = caja.querySelector('textarea');
+    t.oninput = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 4, 160) + 'px'; };
+    caja.querySelector('form').onsubmit = ev => { ev.preventDefault(); enviar(t.value); };
+    const mic = caja.querySelector('.mic'); if (mic) mic.onclick = () => voz.tocar(t, mic);
+  };
+  async function enviar(q, quieto) {
     q = q.trim(); if (!q || ocupado) return;
     callar(); caja.querySelector('.av').textContent = '';
     ocupado = true;
@@ -88,7 +95,7 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
     const mia = burbuja('m u', fmt(q)), suya = burbuja('m c', 'Pensando…');
     const ta = caja.querySelector('textarea'); ta.value = ''; ta.style.height = 'auto';
     caja.querySelectorAll('button').forEach(b => b.disabled = true);
-    suya.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    if (!quieto) suya.scrollIntoView({behavior: 'smooth', block: 'nearest'});
     let txt = '', fin = false;
     try {
       if (!navigator.onLine) throw Error('Sin internet. Las cards funcionan, pero el chat necesita conexión.');
@@ -119,6 +126,7 @@ window.ChatCard = (caja, card, mazo, clave, elegida) => {
     }
   }
   pintar();
+  pintar.enviar = q => enviar(q, true);   // sin mover la pantalla
   return pintar;
 };
 })();

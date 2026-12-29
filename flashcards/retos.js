@@ -2,7 +2,7 @@
 (() => {
   const K = 'retos_v1', esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const lee = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
-  const pon = (id, v) => { const e = lee(); if (v) e[id] = v; else delete e[id]; try { localStorage.setItem(K, JSON.stringify(e)); } catch {} };
+  const pon = (id, v) => { const e = lee(); if (v) e[id] = v; else delete e[id]; try { localStorage.setItem(K, JSON.stringify(e)); } catch {} dispatchEvent(new Event('avance')); };
   const NOM = {t: '📌 En tus tareas', h: '✅ Hecho'};
   const css = document.createElement('style');
   css.textContent = `.rt{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:0 0 12px;white-space:normal;overflow-wrap:anywhere}.rt h3{font-size:20px;margin:0 0 8px}.rt p{margin:10px 0 0}
