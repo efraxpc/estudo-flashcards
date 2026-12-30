@@ -33,7 +33,7 @@
 .gr{display:block;width:100%;max-width:460px;margin:12px auto 0}.gr text{font-size:13.5px;font-weight:600;fill:var(--tx)}.gr .nt{font-size:12px;font-weight:400;fill:var(--mu)}.gr .zona{fill:none;stroke:var(--mu);stroke-width:1.5;stroke-dasharray:2 4}.gr .zona.on{stroke:var(--go);stroke-width:4;stroke-dasharray:none}
 .gr .cj{fill:var(--bg);stroke:var(--mu);stroke-width:1.5}.gr .mo{stroke:var(--t2);stroke-width:2.5}.gr .co{stroke:var(--t3);stroke-width:2.5}.gr .fl{fill:none;stroke:var(--mu);stroke-width:1.5}.gr .fl.a{stroke:var(--t1);stroke-width:3}.gr marker{fill:var(--mu)}.gr marker.a{fill:var(--t1)}.gr marker.a path{transform:scale(.75);transform-origin:5px 3.5px}
 .gr [data-g]{cursor:pointer}.gr [data-g]:focus{outline:none}.gr [data-g]:focus-visible .cj,.gr .toc .cj{stroke:#22c55e;stroke-width:4;stroke-dasharray:none}.gr .bf{fill:var(--bd)}.gr .bv{fill:#22c55e}
-.dg .pt{border:2px solid #22c55e;border-radius:14px;padding:12px;margin:12px 0 0;scroll-margin:70px}.dg .pt li.est{border-color:#22c55e;background:rgba(34,197,94,.14);color:var(--tx)}.dg .pt li b{display:block}.dg .pt summary{cursor:pointer;padding:12px 0 4px;font-size:15px;color:var(--mu)}.dg .pt .x{float:right;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);padding:8px 12px;font-size:14px}
+.dg .pt{border:2px solid #22c55e;border-radius:14px;padding:12px;margin:12px 0 0;scroll-margin:70px}.dg .pt li.est{border-color:#22c55e;background:rgba(34,197,94,.14);color:var(--tx)}.dg .pt li b{display:block}.dg .pt summary{cursor:pointer;padding:12px 0 4px;font-size:15px;color:var(--mu)}.dg .pt .go{margin:12px 0 4px}.dg .pt .x{float:right;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);padding:8px 12px;font-size:14px}
 .gr .on .cj{fill:var(--go);stroke:var(--rec);stroke-width:4;stroke-dasharray:none}.gr .on text{fill:#fff;font-weight:700}`;
   document.head.append(css);
   // El dibujo: [id, nombre corto, x, y, ancho]. Izquierda: el camino de cada pregunta. Derecha: lo que usa. Abajo: cómo se publica
@@ -54,9 +54,11 @@
     }
     return P;
   };
-  const panel = (id, P) => {
-    const [, ico, nom] = INFO[id], {si, no} = P[id] || {si: [], no: []}, n = si.length + no.length;
+  const VUELTA = new Map();   // card -> parte abierta al irse a estudiar: al volver se abre igual
+  const panel = (id, P, o) => {
+    const [, ico, nom] = INFO[id], {si, no} = P[id] || {si: [], no: []}, n = si.length + no.length, van = no.filter(x => !o.fuera(x[0])).length, esp = no.length - van;
     return `<button class="x">✕ Cerrar</button><b>${ico} ${esc(nom)}</b><div class="tip">${n ? `<span style="color:#22c55e">▌</span>Ya estudiaste ${si.length} de ${n}` : 'Ninguna card de este mazo va aquí.'}</div>` +
+      (o.ir && van ? `<button class="go" data-ir>▶ Estudiar ${van === 1 ? 'la que falta' : `las ${van} que faltan`}</button>` : '') + (o.ir && esp ? `<div class="tip">${esp === 1 ? '1 todavía sale' : esp + ' todavía salen'} en este simulado: queda${esp === 1 ? '' : 'n'} para después.</div>` : '') +
       (si.length ? '<ol>' + si.map(([k, x, mal]) => `<li class="est"><b>${esc(x[0])}</b>${esc(x[1])}<br><span class="tip">Card ${k}${mal ? ' · ❌ la fallaste la última vez' : ''}</span></li>`).join('') + '</ol>' : '') +
       (no.length ? `<details><summary>Te faltan ${no.length}. Toca para ver solo los nombres (puede darte pistas)</summary><ol>${no.map(([k, x]) => `<li>${esc(x[0])}<br><span class="tip">Card ${k}</span></li>`).join('')}</ol></details>` : '');
   };
@@ -78,7 +80,9 @@
       return `<li data-p="${id}"${q ? ` style="--k:var(${q === 'm' ? '--t2' : '--t3'})"` : ''}${x ? ' class="aqui"' : ''}><small>${av}</small>${x ? '<span class="ya">👉 VA AQUÍ</span><br>' : ''}${ico} ${nom}${x ? `<span class="tec">${esc(x[0])}</span>${esc(x[1])}` : ''}</li>`;
     }).join('') + '</ol>').join('') +
     `<p><b>✈️ En tu agente:</b> ${esc(l.avion)}</p><p><b>${ESTADO[l.estado]}</b></p><p><b>⚠️ No la confundas:</b> ${esc(l.ojo)}</p></div>`;
-  window.Diagrama = (el, l, L, st) => {
+  // o.ir(nombre, números): abre esas cards. o.fuera(n): no ofrecerla ahora. o.nueva: acaba de responder, no viene de vuelta
+  window.Diagrama = (el, l, L, st, o = {}) => {
+    o = {fuera: () => false, ...o};
     const pie = 'Míralo en tu agente de aviación';
     el.innerHTML = `<button class="big p" id="dgb" aria-expanded="false"><b>🗺️ ¿En qué parte va?</b><span>${pie}</span></button><div hidden></div>`;
     const b = el.firstChild, d = el.lastChild;
@@ -87,16 +91,19 @@
         const P = partes(L, st); d.innerHTML = dibuja(l, P);
         const svg = d.querySelector('.gr'), pt = d.querySelector('.pt');
         const cierra = () => { pt.hidden = true; svg.querySelectorAll('.toc').forEach(g => g.classList.remove('toc')); };
-        const abre = g => {
+        const abre = (g, quieto) => {
           const ya = g.classList.contains('toc'); cierra(); if (ya) return;
-          g.classList.add('toc'); pt.innerHTML = panel(g.dataset.g, P); pt.hidden = false; pt.scrollIntoView({behavior: 'smooth', block: 'start'});
+          g.classList.add('toc'); const id = g.dataset.g; pt.innerHTML = panel(id, P, o); pt.hidden = false; if (!quieto) pt.scrollIntoView({behavior: 'smooth', block: 'start'});
+          const ir = pt.querySelector('[data-ir]'); if (ir) ir.onclick = () => { VUELTA.set(l, id); o.ir(CAJAS.find(c => c[0] === id)[1], P[id].no.map(x => x[0]).filter(k => !o.fuera(k))); };
           pt.querySelector('.x').onclick = () => { cierra(); svg.scrollIntoView({behavior: 'smooth', block: 'center'}); };
         };
         svg.querySelectorAll('[data-g]').forEach(g => { g.onclick = () => abre(g); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); abre(g); } }; });
+        d.abre = id => abre(svg.querySelector(`[data-g="${id}"]`), true);
       }
       d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden));
       b.querySelector('span').textContent = d.hidden ? pie : 'Toca para cerrar el diagrama';
-      if (!d.hidden) d.scrollIntoView({behavior: 'smooth', block: 'start'});
+      if (!d.hidden && !vuelve) d.scrollIntoView({behavior: 'smooth', block: 'start'});
     };
+    const vuelve = !o.nueva && VUELTA.get(l); VUELTA.delete(l); if (vuelve) { b.onclick(); d.abre(vuelve); }
   };
 })();
