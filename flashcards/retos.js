@@ -8,16 +8,32 @@
   css.textContent = `.rt{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:0 0 12px;white-space:normal;overflow-wrap:anywhere}.rt h3{font-size:20px;margin:0 0 8px}.rt p{margin:10px 0 0}
 .rt .cmd{display:flex;gap:8px;align-items:center;margin-top:8px}.rt code{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-wrap:anywhere}
 .rt .cmd button,.rt .es button{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px}.rt details{margin-top:10px}.rt summary{cursor:pointer;font-weight:700;padding:4px 0}
+.rt .k{font-style:normal;font-weight:700;overflow-wrap:anywhere}.rt p .k,.rt details .k,.rt .kl .k{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.94em}
+.rt .k-t{color:var(--t1)}.rt .k-c{color:var(--t2)}.rt .k-m{color:var(--t3)}.rt .k-p{color:var(--t4)}.rt .k-a{color:var(--t5)}.rt .k-r{color:var(--t6)}.rt .k-x{color:var(--ok);font-weight:400}.rt .kl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;font-size:14px}
 .rt .es{display:flex;gap:8px;margin-top:14px}.rt .es button{flex:1;font-weight:700}.rt .es [aria-pressed=true]{border-color:var(--go);background:var(--sel)}`;
   document.head.append(css);
-  const orden = c => `<div class="cmd"><code>${esc(c)}</code><button data-c="${esc(c)}">Copiar</button></div>`;
-  const cuerpo = r => `<h3>${esc(r.titulo)}</h3><div>${esc(r.historia)}</div>
-<p><b>🎯 Aprendes:</b> ${esc(r.aprendes)}.</p><p><b>✍️ Escribes tú:</b> ${esc(r.escribes)}. Lo demás ya está hecho.</p>
-<p><b>💻 En tu computadora,</b> dentro de la carpeta laboratorio-agentes:</p>${orden('uv run lab.py ' + r.id)}
-<p>Abre el archivo en el lugar exacto. Escribe tu parte, guarda y repite el comando: te dice si pasó o qué falla.</p>
+  // Cada trozo de código toma el color de lo que es. El orden importa: gana el primero que encaja
+  const TIPOS = {r: 'Carpeta', a: 'Archivo', p: 'Parámetro', m: 'Función', c: 'Clase', t: 'Programa', x: 'Valor'};
+  const RE = new RegExp([
+    '(?<x>"[^"]*"|\\b(?:True|False|None)\\b)', '(?<p>(?<![\\w-])--[a-z][\\w-]*|\\b[a-z_]+(?==[^=\\s])|\\b(?:user|temp):|(?<=lab\\.py )\\d\\d)',
+    '(?<a>\\b[\\w-]+\\.(?:py|md|json)\\b|\\bREADME\\b)', '(?<r>~(?:/[\\w-]+)+/?|\\b[\\w-]+(?:/[\\w-]+)*/(?=[\\s\\w]|$)|\\blaboratorio-agentes\\b)',
+    '(?<c>\\b(?:[A-Z][a-z]+){2,}\\b(?<!GitHub)|\\bEvent\\b)', '(?<m>\\b[a-z]+(?:_[a-z]+)+(?:\\.[a-z_]+)*|\\b[a-z_]+(?:\\.[a-z_]+)*(?=\\())', '(?<t>\\b(?:ADK|Python|GitHub Action|Ubuntu|VS Code|WSL)\\b|^uv run|^cd(?= ))'
+  ].join('|'), 'g');
+  const k = (t, s) => `<i class="k k-${t}">${esc(s)}</i>`;
+  const pinta = s => { let h = '', i = 0; for (const m of String(s ?? '').matchAll(RE)) { h += esc(s.slice(i, m.index)) + k(Object.keys(m.groups).find(g => m.groups[g] !== undefined), m[0]); i = m.index + m[0].length; } return h + esc(String(s ?? '').slice(i)); };
+  const escribes = s => s.split(/((?:función|funciones|nodo|callback|método) [a-z_]+(?: y [a-z_]+)?)/).map((x, i) => i % 2 ? x.split(' ').map((w, j) => j && w !== 'y' ? k('m', w) : w).join(' ') : pinta(x)).join('');
+  const guia = h => `<div class="kl">${Object.keys(TIPOS).filter(t => h.includes(`k-${t}"`)).map(t => k(t, TIPOS[t])).join('')}</div>`;
+  const orden = c => `<div class="cmd"><code>${pinta(c)}</code><button data-c="${esc(c)}">Copiar</button></div>`;
+  const cuerpo = r => { const h = texto(r); return h.replace('<div class="es">', guia(h) + '<div class="es">'); };
+  const texto = r => `<h3>${esc(r.titulo)}</h3><div>${esc(r.historia)}</div>
+<p><b>🎯 Aprendes:</b> ${pinta(r.aprendes)}.</p><p><b>✍️ Escribes tú:</b> ${escribes(r.escribes)}. Lo demás ya está hecho.</p>
+<p><b>💻 En tu computadora,</b> abre ${pinta('Ubuntu')} y entra a la carpeta:</p>${orden('cd ~/projetos/laboratorio-agentes')}
+<p>Luego abre el reto:</p>${orden('uv run lab.py ' + r.id)}
+<p><b>📁 Tu archivo:</b> ${pinta(`retos/r${r.id}_${r.slug}/`)}${pinta('reto.py')}</p>
+<p>Se abre en ${pinta('VS Code')}, en el lugar exacto. Escribe tu parte, guarda y repite el comando: te dice si pasó o qué falla.</p>
 ${r.frase ? `<p><b>🤖 Cuando pase,</b> habla con tu agente:</p>${orden(`uv run lab.py ${r.id} --claude "${r.frase}"`)}` : ''}
-${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${esc(p)}</details>`).join('')}
-<p><b>⭐ Para tu portafolio:</b> ${esc(r.extra)}</p>
+${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${pinta(p)}</details>`).join('')}
+<p><b>⭐ Para tu portafolio:</b> ${pinta(r.extra)}</p>
 <div class="es"><button data-e="t">📌 Dejar como tarea</button><button data-e="h">✅ Ya lo hice</button></div>`;
   const vida = (caja, r, cambio) => {
     const marca = () => caja.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', String(lee()[r.id] === b.dataset.e)));
