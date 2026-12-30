@@ -10,15 +10,16 @@
 .rt .cmd button,.rt .es button{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px}.rt details{margin-top:10px}.rt summary{cursor:pointer;font-weight:700;padding:4px 0}
 .rt .k{font-style:normal;font-weight:700;overflow-wrap:anywhere}.rt p .k,.rt details .k,.rt .kl .k{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.94em}
 .rt .k-t{color:var(--t1)}.rt .k-c{color:var(--t2)}.rt .k-m{color:var(--t3)}.rt .k-p{color:var(--t4)}.rt .k-a{color:var(--t5)}.rt .k-r{color:var(--t6)}.rt .k-x{color:var(--ok);font-weight:400}.rtok{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:14px 18px;border-radius:14px;border:1px solid var(--ok);background:var(--okb);color:var(--tx);font-weight:700}
+.rt .nt{border:1px solid var(--bd);border-radius:12px;padding:8px 14px;margin-top:16px}.rt .nt ul{margin:10px 0 0;padding-left:20px}.rt .nt li{margin:6px 0}.rt .nt details{border-top:1px solid var(--bd);padding-top:8px}.rt .nt details details{border:0;padding:0}
 .rt .kl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;font-size:14px}
 .rt .es{display:flex;gap:8px;margin-top:14px}.rt .es button{flex:1;font-weight:700}.rt .es [aria-pressed=true]{border-color:var(--go);background:var(--sel)}`;
   document.head.append(css);
   // Cada trozo de código toma el color de lo que es. El orden importa: gana el primero que encaja
-  const TIPOS = {r: 'Carpeta', a: 'Archivo', p: 'Parámetro', m: 'Función', c: 'Clase', t: 'Programa', x: 'Valor'};
+  const TIPOS = {r: 'Carpeta', a: 'Archivo', p: 'Parámetro', m: 'Función', c: 'Clase', t: 'Programa o servicio', x: 'Valor'};
   const RE = new RegExp([
     '(?<x>"[^"]*"|\\b(?:True|False|None)\\b)', '(?<p>(?<![\\w-])--[a-z][\\w-]*|\\b[a-z_]+(?==[^=\\s])|\\b(?:user|temp):|(?<=lab\\.py )\\d\\d)',
     '(?<a>\\b[\\w-]+\\.(?:py|md|json)\\b|\\bREADME\\b)', '(?<r>~(?:/[\\w-]+)+/?|\\b[\\w-]+(?:/[\\w-]+)*/(?=[\\s\\w]|$)|\\blaboratorio-agentes\\b)',
-    '(?<c>\\b(?:[A-Z][a-z]+){2,}\\b(?<!GitHub)|\\bEvent\\b)', '(?<m>\\b[a-z]+(?:_[a-z]+)+(?:\\.[a-z_]+)*|\\b[a-z_]+(?:\\.[a-z_]+)*(?=\\())', '(?<t>\\b(?:ADK|Python|GitHub Action|Ubuntu|VS Code|WSL)\\b|^uv run|^cd(?= ))'
+    '(?<c>\\b(?:[A-Z][a-z]+){2,}\\b(?<!GitHub|BigQuery)|\\bEvent\\b)', '(?<m>\\b[a-z]+(?:_[a-z]+)+(?:\\.[a-z_]+)*|\\b[a-z_]+(?:\\.[a-z_]+)*(?=\\())', '(?<t>\\b(?:ADK|Python|GitHub Action|BigQuery|Cloud Run|Cloud Storage|Cloud Trace|Secret Manager|Agent Platform Sessions|Memory Bank|PostgreSQL|Terraform|Ubuntu|VS Code|WSL)\\b|^uv run|^cd(?= ))'
   ].join('|'), 'g');
   const k = (t, s) => `<i class="k k-${t}">${esc(s)}</i>`;
   const pinta = s => { let h = '', i = 0; for (const m of String(s ?? '').matchAll(RE)) { h += esc(s.slice(i, m.index)) + k(Object.keys(m.groups).find(g => m.groups[g] !== undefined), m[0]); i = m.index + m[0].length; } return h + esc(String(s ?? '').slice(i)); };
@@ -26,6 +27,10 @@
   const guia = h => `<div class="kl">${Object.keys(TIPOS).filter(t => h.includes(`k-${t}"`)).map(t => k(t, TIPOS[t])).join('')}</div>`;
   const orden = c => `<div class="cmd"><code>${pinta(c)}</code><button data-c="${esc(c)}">Copiar</button></div>`;
   const cuerpo = r => { const h = texto(r); return h.replace('<div class="es">', guia(h) + '<div class="es">'); };
+  // Un trozo de nota: texto, lista, {c: código} o {p: pregunta, r: respuesta escondida}. **negrita** dentro del texto
+  const linea = s => String(s).split('**').map((x, i) => i % 2 ? `<b>${pinta(x)}</b>` : pinta(x)).join('');
+  const trozo = x => Array.isArray(x) ? `<ul>${x.map(y => `<li>${linea(y)}</li>`).join('')}</ul>` : x.c ? orden(x.c) : x.p ? `<p>${linea(x.p)}</p><details><summary>Ver respuesta</summary>${linea(x.r)}</details>` : `<p>${linea(x)}</p>`;
+  const notas = r => { const N = (window.RETOS_NOTAS || {})[r.id]; return N ? `<details class="nt"><summary>📝 Mis notas para estudiar</summary><p>Tienen la solución: ábrelas después de intentarlo.</p>${N.map(([t, L]) => `<details><summary>${esc(t)}</summary>${L.map(trozo).join('')}</details>`).join('')}</details>` : ''; };
   const texto = r => `<h3>${esc(r.titulo)}</h3><div>${esc(r.historia)}</div>
 <p><b>🎯 Aprendes:</b> ${pinta(r.aprendes)}.</p><p><b>✍️ Escribes tú:</b> ${escribes(r.escribes)}. Lo demás ya está hecho.</p>
 <p><b>💻 En tu computadora,</b> abre ${pinta('Ubuntu')} y entra a la carpeta:</p>${orden('cd ~/projetos/laboratorio-agentes')}
@@ -34,7 +39,7 @@
 <p>Se abre en ${pinta('VS Code')}, en el lugar exacto. Escribe tu parte, guarda y repite el comando: te dice si pasó o qué falla. Cuando pasa, se marca aquí como ✅ Hecho.</p>
 ${r.frase ? `<p><b>🤖 Cuando pase,</b> habla con tu agente:</p>${orden(`uv run lab.py ${r.id} --claude "${r.frase}"`)}` : ''}
 ${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${pinta(p)}</details>`).join('')}
-<p><b>⭐ Para tu portafolio:</b> ${pinta(r.extra)}</p>
+<p><b>⭐ Para tu portafolio:</b> ${pinta(r.extra)}</p>${notas(r)}
 <div class="es"><button data-e="t">📌 Dejar como tarea</button><button data-e="h">✅ Ya lo hice</button></div>`;
   const vida = (caja, r, cambio) => {
     const marca = () => caja.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', String(lee()[r.id] === b.dataset.e)));
