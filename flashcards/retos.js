@@ -9,7 +9,8 @@
 .rt .cmd{display:flex;gap:8px;align-items:center;margin-top:8px}.rt code{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-wrap:anywhere}
 .rt .cmd button,.rt .es button{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:15px}.rt details{margin-top:10px}.rt summary{cursor:pointer;font-weight:700;padding:4px 0}
 .rt .k{font-style:normal;font-weight:700;overflow-wrap:anywhere}.rt p .k,.rt details .k,.rt .kl .k{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:.94em}
-.rt .k-t{color:var(--t1)}.rt .k-c{color:var(--t2)}.rt .k-m{color:var(--t3)}.rt .k-p{color:var(--t4)}.rt .k-a{color:var(--t5)}.rt .k-r{color:var(--t6)}.rt .k-x{color:var(--ok);font-weight:400}.rt .kl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;font-size:14px}
+.rt .k-t{color:var(--t1)}.rt .k-c{color:var(--t2)}.rt .k-m{color:var(--t3)}.rt .k-p{color:var(--t4)}.rt .k-a{color:var(--t5)}.rt .k-r{color:var(--t6)}.rt .k-x{color:var(--ok);font-weight:400}.rtok{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:14px 18px;border-radius:14px;border:1px solid var(--ok);background:var(--okb);color:var(--tx);font-weight:700}
+.rt .kl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;font-size:14px}
 .rt .es{display:flex;gap:8px;margin-top:14px}.rt .es button{flex:1;font-weight:700}.rt .es [aria-pressed=true]{border-color:var(--go);background:var(--sel)}`;
   document.head.append(css);
   // Cada trozo de código toma el color de lo que es. El orden importa: gana el primero que encaja
@@ -30,7 +31,7 @@
 <p><b>💻 En tu computadora,</b> abre ${pinta('Ubuntu')} y entra a la carpeta:</p>${orden('cd ~/projetos/laboratorio-agentes')}
 <p>Luego abre el reto:</p>${orden('uv run lab.py ' + r.id)}
 <p><b>📁 Tu archivo:</b> ${pinta(`retos/r${r.id}_${r.slug}/`)}${pinta('reto.py')}</p>
-<p>Se abre en ${pinta('VS Code')}, en el lugar exacto. Escribe tu parte, guarda y repite el comando: te dice si pasó o qué falla.</p>
+<p>Se abre en ${pinta('VS Code')}, en el lugar exacto. Escribe tu parte, guarda y repite el comando: te dice si pasó o qué falla. Cuando pasa, se marca aquí como ✅ Hecho.</p>
 ${r.frase ? `<p><b>🤖 Cuando pase,</b> habla con tu agente:</p>${orden(`uv run lab.py ${r.id} --claude "${r.frase}"`)}` : ''}
 ${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${pinta(p)}</details>`).join('')}
 <p><b>⭐ Para tu portafolio:</b> ${pinta(r.extra)}</p>
@@ -52,6 +53,12 @@ ${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${pinta
     };
   };
   const D = () => window.RETOS || {};
+  // lab.py abre la app con ?hecho=01,07 cuando sus pruebas pasan
+  const q = new URLSearchParams(location.search).get('hecho');
+  if (q) {
+    const ids = q.split(',').filter(id => Object.hasOwn(D(), id)); ids.forEach(id => pon(id, 'h')); history.replaceState(history.state, '', location.pathname + location.hash);
+    if (ids.length) { const a = document.createElement('div'); a.className = 'rtok'; a.setAttribute('role', 'status'); a.textContent = ids.length === 1 ? `✅ Reto ${ids[0]} hecho: ${D()[ids[0]].titulo}` : `✅ ${ids.length} retos marcados como hechos`; document.body.append(a); setTimeout(() => a.remove(), 6000); }
+  }
   window.Retos = {
     boton: (el, id) => D()[id] && boton(el, D()[id], '🛠️ Hazlo en código', `Reto ${id}: ${D()[id].titulo}`),
     resumen: () => { const v = Object.values(lee()), t = v.filter(x => x === 't').length, h = v.filter(x => x === 'h').length; return `${Object.keys(D()).length} retos cortos con agentes · ${t} en tus tareas · ${h} hechos`; },
