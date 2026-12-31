@@ -66,7 +66,7 @@ ${r.pistas.map((p, i) => `<details><summary>💡 Pista ${i + 1}</summary>${pinta
   }
   window.Retos = {
     boton: (el, id) => D()[id] && boton(el, D()[id], '🛠️ Hazlo en código', `Reto ${id}: ${D()[id].titulo}`),
-    resumen: () => { const v = Object.values(lee()), t = v.filter(x => x === 't').length, h = v.filter(x => x === 'h').length; return `${Object.keys(D()).length} retos cortos con agentes · ${t} en tus tareas · ${h} hechos`; },
+    resumen: () => { const v = Object.entries(lee()).filter(([k]) => /^\d+$/.test(k)).map(x => x[1]), t = v.filter(x => x === 't').length, h = v.filter(x => x === 'h').length; return `${Object.keys(D()).length} retos cortos con agentes · ${t} en tus tareas · ${h} hechos`; },
     lista: V => {
       const e = lee(), peso = id => e[id] === 't' ? 0 : e[id] === 'h' ? 2 : 1, ids = Object.keys(D()).sort((a, b) => peso(a) - peso(b) || a.localeCompare(b)); scrollTo(0, 0);
       V.innerHTML = '<div class="box">Cada reto es un agente pequeño, o una pieza, en un aeropuerto inventado. Tú escribes la parte clave y las pruebas te dicen si funciona.</div>' + ids.map(id => `<div id="rt${id}"></div>`).join('');
