@@ -1,6 +1,6 @@
 // Estudo IA – un solo service worker en la raíz: portada + flashcards + pizarras (lista en pizarras/precache.js)
 importScripts('pizarras/precache.js');
-const C = 'estudo-v63';
+const C = 'estudo-v64';
 const A = 'estudo-audio-v1';  // audios de las pizarras: NO se precachean (pesan); se guardan al reproducirlos y sobreviven a los cambios de versión
 const F = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'notas/', 'notas/notas.bin', 'flashcards/chat.js', 'flashcards/pc.js', 'flashcards/letra.js', 'flashcards/repaso.js', 'flashcards/avance.js', 'flashcards/recordar.js', 'flashcards/migas.js', 'flashcards/musica.js', 'flashcards/mapa.js', 'flashcards/diagrama.js', 'flashcards/terminos.js', 'flashcards/retos-datos.js', 'flashcards/retos-notas.js', 'flashcards/retos.js', 'flashcards/ejercicios.js', 'flashcards/aws-aip-c01/', 'flashcards/aws-aip-c01/mazo.json', 'flashcards/cartoes-uat/', 'flashcards/cartoes-uat/mazo.json', 'flashcards/gcp-paa/', 'flashcards/gcp-paa/mazo.json', 'flashcards/libro-agentic/', 'flashcards/libro-agentic/mazo.json']
   .concat(self.PIZARRAS_FILES || []);
