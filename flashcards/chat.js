@@ -75,12 +75,14 @@ const Dictado = (caja, sigue) => {
 };
 window.Dictado = VOZ ? Dictado : null;
 // elegida(): letras elegidas, o null si todavía no respondió
-window.ChatCard = (caja, card, mazo, clave, elegida) => {
+// propios: preguntas rápidas de la pantalla, en vez de las de siempre
+window.ChatCard = (caja, card, mazo, clave, elegida, propios) => {
   const id = mazo + card.n, H = HIST[id] = HIST[id] || [];
   let ocupado = false;
   const voz = Dictado(caja, '➤'), callar = voz.callar;
   const arr = x => Array.isArray(x) ? x : [x];
   const atajos = () => {
+    if (propios) return propios;
     const e = elegida();
     if (!e || !card.correcta) return ['Dame una pista', 'Explícame la pregunta', 'Explícame los términos'];
     const R = arr(card.correcta), mal = e.find(k => !R.includes(k)) || Object.keys(card.opciones_es).find(k => !R.includes(k));

@@ -29,7 +29,7 @@
 .dg .f li+li{margin-top:18px}.dg .f li+li:before{content:'↓';position:absolute;top:-20px;left:50%;font-size:14px;color:var(--mu)}
 .dg li small{float:right;margin-left:8px;font-size:15px}.dg li.aqui{border:3px solid var(--go);border-left-width:10px;background:var(--sel);color:var(--tx);font-size:16px}
 .dg .ya{display:inline-block;background:var(--go);color:#fff;border-radius:8px;padding:1px 8px;font-size:13px;font-weight:700;margin-bottom:4px}.dg .tec{display:block;font-weight:700;font-size:18px;margin-top:6px}
-.dg p{margin:12px 0 0;font-size:16px}
+.dg p{margin:12px 0 0;font-size:16px}.dg>details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mu);font-size:15px}
 .gr{display:block;width:100%;max-width:460px;margin:12px auto 0}.gr text{font-size:13.5px;font-weight:600;fill:var(--tx)}.gr .nt{font-size:12px;font-weight:400;fill:var(--mu)}.gr .zona{fill:none;stroke:var(--mu);stroke-width:1.5;stroke-dasharray:2 4}.gr .zona.on{stroke:var(--go);stroke-width:4;stroke-dasharray:none}
 .gr .cj{fill:var(--bg);stroke:var(--mu);stroke-width:1.5}.gr .mo{stroke:var(--t2);stroke-width:2.5}.gr .co{stroke:var(--t3);stroke-width:2.5}.gr .fl{fill:none;stroke:var(--mu);stroke-width:1.5}.gr .fl.a{stroke:var(--t1);stroke-width:3}.gr marker{fill:var(--mu)}.gr marker.a{fill:var(--t1)}.gr marker.a path{transform:scale(.75);transform-origin:5px 3.5px}
 .gr [data-g]{cursor:pointer}.gr [data-g]:focus{outline:none}.gr [data-g]:focus-visible .cj,.gr .toc .cj{stroke:#22c55e;stroke-width:4;stroke-dasharray:none}.gr .bf{fill:var(--bd)}.gr .bv{fill:#22c55e}
@@ -74,21 +74,21 @@
         return `<g class="${s ? 'on' : ''}" data-g="${id}" role="button" tabindex="0" aria-label="${n}: estudiaste ${si} de ${t}"><rect class="cj ${q === 'm' ? 'mo' : q === 'c' ? 'co' : ''}" x="${x}" y="${y}" width="${w}" height="32" rx="9"${av === '○' || !av ? ' stroke-dasharray="5 4"' : ''}/><text x="${x + 8}" y="${y + 21}">${ico} ${n}</text>${av ? `<text x="${x + w - 7}" y="${y + 21}" text-anchor="end">${av}</text>` : ''}${t ? `<rect class="bf" x="${x + 9}" y="${y + 26}" width="${w - 18}" height="3" rx="1.5"/>${si ? `<rect class="bv" x="${x + 9}" y="${y + 26}" width="${Math.max(4, (w - 18) * si / t)}" height="3" rx="1.5"/>` : ''}` : ''}</g>`;
       }).join('') + `</svg><p class="pie"><b>👉 Va en: ${esc(nom.join(' y '))}.</b> ${Object.values(l.en).map(x => esc(x[0])).join(' · ')}</p>`;
   };
-  const dibuja = (l, P) => '<div class="dg"><b>✈️ Tu agente de derechos del pasajero</b><div class="tip"><span style="color:var(--t2)">▌</span>Trabaja el modelo &nbsp; <span style="color:var(--t3)">▌</span>Trabaja el código<br>✓ ya está · ◐ en parte · ○ plan<br><span style="color:#22c55e">▬</span> lo que ya estudiaste<br><b>👆 Toca una parte para ver qué va ahí</b></div>' + grafico(l, P) + '<div class="pt" hidden></div>' + '<h3>EL DETALLE, PARTE POR PARTE</h3>' +
+  const dibuja = (l, P, pliega) => '<div class="dg"><b>✈️ Tu agente de derechos del pasajero</b><div class="tip"><span style="color:var(--t2)">▌</span>Trabaja el modelo &nbsp; <span style="color:var(--t3)">▌</span>Trabaja el código<br>✓ ya está · ◐ en parte · ○ plan<br><span style="color:#22c55e">▬</span> lo que ya estudiaste<br><b>👆 Toca una parte para ver qué va ahí</b></div>' + grafico(l, P) + '<div class="pt" hidden></div>' + (pliega ? '<details><summary>Ver el detalle, parte por parte</summary>' : '<h3>EL DETALLE, PARTE POR PARTE</h3>') +
     MAPA.map(([t, fila, P]) => `<h3>${t}</h3><ol${fila ? ' class="f"' : ''}>` + P.map(([id, ico, nom, q, av]) => {
       const x = l.en[id];
       return `<li data-p="${id}"${q ? ` style="--k:var(${q === 'm' ? '--t2' : '--t3'})"` : ''}${x ? ' class="aqui"' : ''}><small>${av}</small>${x ? '<span class="ya">👉 VA AQUÍ</span><br>' : ''}${ico} ${nom}${x ? `<span class="tec">${esc(x[0])}</span>${esc(x[1])}` : ''}</li>`;
-    }).join('') + '</ol>').join('') +
+    }).join('') + '</ol>').join('') + (pliega ? '</details>' : '') +
     `<p><b>✈️ En tu agente:</b> ${esc(l.avion)}</p><p><b>${ESTADO[l.estado]}</b></p><p><b>⚠️ No la confundas:</b> ${esc(l.ojo)}</p></div>`;
-  // o.ir(nombre, números): abre esas cards. o.fuera(n): no ofrecerla ahora. o.nueva: acaba de responder, no viene de vuelta
+  // o.abierto: pantalla propia, sin botón para desplegar. o.ir(nombre, números): abre esas cards. o.fuera(n): no ofrecerla ahora. o.nueva: acaba de responder, no viene de vuelta
   window.Diagrama = (el, l, L, st, o = {}) => {
-    o = {fuera: () => false, ...o};
+    o = {...o, fuera: o.fuera || (() => false)};
     const pie = 'Míralo en tu agente de aviación';
     el.innerHTML = `<button class="big p" id="dgb" aria-expanded="false"><b>🗺️ ¿En qué parte va?</b><span>${pie}</span></button><div hidden></div>`;
     const b = el.firstChild, d = el.lastChild;
     b.onclick = () => {
       if (!d.innerHTML) {
-        const P = partes(L, st); d.innerHTML = dibuja(l, P);
+        const P = partes(L, st); d.innerHTML = dibuja(l, P, o.abierto);
         const svg = d.querySelector('.gr'), pt = d.querySelector('.pt');
         const cierra = () => { pt.hidden = true; svg.querySelectorAll('.toc').forEach(g => g.classList.remove('toc')); };
         const abre = (g, quieto) => {
@@ -102,8 +102,11 @@
       }
       d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden));
       b.querySelector('span').textContent = d.hidden ? pie : 'Toca para cerrar el diagrama';
-      if (!d.hidden && !vuelve) d.scrollIntoView({behavior: 'smooth', block: 'start'});
+      if (!d.hidden && !vuelve && !o.abierto) d.scrollIntoView({behavior: 'smooth', block: 'start'});
     };
-    const vuelve = !o.nueva && VUELTA.get(l); VUELTA.delete(l); if (vuelve) { b.onclick(); d.abre(vuelve); }
+    const vuelve = !o.nueva && VUELTA.get(l); VUELTA.delete(l); if (vuelve || o.abierto) b.onclick(); if (vuelve) d.abre(vuelve); if (o.abierto) b.style.display = 'none';
   };
+  // El mismo dibujo en palabras, para que el chat sepa de qué habla
+  window.Diagrama.texto = l => 'DIAGRAMA DEL AGENTE DE EFRAIN (derechos del pasajero aéreo). ✓ ya está, ◐ en parte, ○ plan. ' + MAPA.map(([t, , P]) => t + ': ' + P.map(([, , n, , av]) => n + (av ? ' ' + av : '')).join('; ')).join('. ') +
+    '. ESTA CARD VA EN: ' + Object.entries(l.en).map(([id, x]) => `${INFO[id][2]} (${x[0]}: ${x[1]})`).join('; ') + `. En su agente: ${l.avion} Estado: ${ESTADO[l.estado]}. No confundir: ${l.ojo}`;
 })();
